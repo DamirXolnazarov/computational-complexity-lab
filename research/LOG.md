@@ -56,3 +56,10 @@ Findings in research/literature/frontier-map-2026-12-24.md. Conclusion: no appro
 - n=4: r=5: 0.36, r=6: 8.9 (only 1 sample reached r=6; others found a circuit first).
 - Observations: (a) every random n=5 function needed ≥7 gates; (b) time depends almost entirely on r, not on which function (max/median ≈ 1.1 at r=6) — so the cost tracks the size of the search space of circuits, not any property of f; (c) ≈ 20× per extra gate at r=5→6.
 - Interpretation: refuting "f has an r-gate circuit" costs time growing steeply with r under this encoding. This is a property of one solver+encoding on ~12 functions, NOT evidence of an inherent barrier. Better encodings (symmetry breaking, Kojevnikov–Kulikov–Yaroslavtsev style) and DAG-aware pruning would shift it. Single-encoding timings cannot support a hardness claim.
+
+## 2026-12-24 — Experiment 007: gate-elimination-style restriction drops, all 65,536 four-variable functions
+- Question: for f of cost k, max over the 8 restrictions (x_i=b) of k − cost(f|x_i=b) (3-var costs from exhaustive table). [experiment, exhaustive over n=4]
+- Sanity check passed: 0 functions of cost ≥2 lack a restriction dropping ≥1 gate (as expected: a min circuit loses ≥1 gate when a used input is fixed).
+- Best-drop distribution: cost 2: {1:56, 2:400}; cost 3: {1:26, 2:616, 3:1832}; cost 4: {2:128, 3:6600, 4:3896}; cost 5: {2:120,3:4224,4:17920,5:1920}; cost 6: {2:16,3:224,4:17344,5:7232,6:192}; cost 7: {4:608, 5:2112}. Examples with best drop <2: cost 2 f=0x3c0f, cost 3 f=0x4182.
+- **Confound:** every 3-var function costs ≤4, so best drop ≥ k−4 automatically; rows for k≥5 are largely this artifact. Only k=2,3 (and the exact k=4 minimum of 2) carry independent information. Observed "best drop ≥2 for all k≥4" is therefore weak evidence.
+- Not claimed: nothing here says gate elimination can eliminate ≥2 gates in general; at n=4 the table is too small and capped. A meaningful version needs n=5 → n=4 restrictions (costs for n=5 not available) or a *fixed-structure* argument. Proving lower bounds beyond ~3.1n by this route is the known hard frontier (Li–Yang), not something this table touches.
