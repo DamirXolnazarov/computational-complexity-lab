@@ -49,3 +49,10 @@
 ## 2026-12-24 — Literature survey (web search, summaries only)
 Sources consulted (search results; not read in full): ECCC 2021/023 (Li–Yang 3.1n) https://eccc.weizmann.ac.il/report/2021/023/ ; Williams ACC lower bounds https://people.csail.mit.edu/rrw/acc-lbs-journal-final.pdf ; GCT no-go arXiv 1611.00827, 1901.04576 ; proof-complexity surveys https://www.doc.ic.ac.uk/~itzamere/siglog.pdf , https://www.cs.mcgill.ca/~robere/files/ProofOpenProblems.pdf , https://export.arxiv.org/pdf/2504.04416 .
 Findings in research/literature/frontier-map-2026-12-24.md. Conclusion: no approach is close; best general circuit bound is linear. A "3.5n" preprint claim is unverified.
+
+## 2026-12-24 — Experiment 006: UNSAT proof time vs gate bound r (subprocess harness, 60 s cap)
+- 12 random n=4 and 12 random n=5 functions. [experiment]
+- Median UNSAT time (seconds), n=5: r=3: 0.10, r=4: 0.10, r=5: 0.48, r=6: 10.1 (max 11.0, all 12 functions); r=7: **all 12 timed out (>60 s)**.
+- n=4: r=5: 0.36, r=6: 8.9 (only 1 sample reached r=6; others found a circuit first).
+- Observations: (a) every random n=5 function needed ≥7 gates; (b) time depends almost entirely on r, not on which function (max/median ≈ 1.1 at r=6) — so the cost tracks the size of the search space of circuits, not any property of f; (c) ≈ 20× per extra gate at r=5→6.
+- Interpretation: refuting "f has an r-gate circuit" costs time growing steeply with r under this encoding. This is a property of one solver+encoding on ~12 functions, NOT evidence of an inherent barrier. Better encodings (symmetry breaking, Kojevnikov–Kulikov–Yaroslavtsev style) and DAG-aware pruning would shift it. Single-encoding timings cannot support a hardness claim.
