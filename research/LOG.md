@@ -31,3 +31,11 @@
 - Lean 4.37.1, Mathlib cache fetched, `import Mathlib` checks in ~90 s cold (lean/Basic/Smoke.lean).
 - Proved in Lean (lean/Theorems/SatVerifier.lean): `verify_iff` (boolean verifier ⇔ declarative CNF semantics) and `satisfiable_iff_exists_accepting`. [proved, machine-checked; routine]
 - Not proved, honestly flagged in file: (1) `steps_linear` is vacuous (steps defined = size); (2) certificate is an infinite assignment, not poly-length; (3) no Turing-machine model, so this is NOT yet "SAT ∈ NP". Mathlib's complexity-class infrastructure is thin; a cost model must be chosen and defended.
+
+## 2026-12-24 — Experiment 004: SAT-based exact synthesis, n=4 (all 65,536 functions)
+- Tool: python/algorithms/sat_synth.py (Knuth-style normal-chain encoding, CaDiCaL) + npn_n4.py (222 NPN-style classes: input perm, input negation, output negation).
+- **Bug caught by validation:** first version treated SAT variable ids and constants both as Python ints, so gate variables were read as constants; it reported 218 of 256 3-var functions at cost 2 (impossible). Fixed by tagging constants. Lesson: never trust a new encoding without a cross-check against an independent method.
+- Validation [experiment, exhaustive]: SAT encoding reproduces BFS histogram for n=3 exactly: {0:5,1:33,2:114,3:80,4:24}.
+- Result n=4 [experiment; each value is a SAT/UNSAT proof, valid if encoding is correct]: cost histogram {0:6, 1:64, 2:456, 3:2474, 4:10624, 5:24184, 6:25008, 7:2720}; total 65536; 222 classes; max cost 7.
+- Not yet verified: comparison with published tables (Knuth TAOCP 7.1.2 — recalled max 7 for n=4, 222 classes; unverified citation). Edge convention: constants and inputs free, negation of an input costs 1 gate when the function is a bare negated input.
+- Uncertain/next: n=5 (616,126 classes; hard instances likely far slower — measure UNSAT time vs r to see the scaling of *proving* optimality). Nothing asymptotic follows from any of this.
