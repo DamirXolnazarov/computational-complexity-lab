@@ -45,3 +45,7 @@
 - Harness flaw: SIGALRM cannot interrupt the C solver, so per-call limits did not work. Fix: run solver in a subprocess or use a solver with a conflict budget (e.g. Glucose via PySAT solve_limited).
 - Interpretation: proving a *specific small* lower bound is expensive for CDCL on this encoding; says nothing about asymptotics or about all algorithms. Single sample: no statistical claim.
 - Honest status note (asked "when can we solve it"): no timeline; P vs NP open; our results so far replicate known phenomena.
+
+## 2026-12-24 — Literature survey (web search, summaries only)
+Sources consulted (search results; not read in full): ECCC 2021/023 (Li–Yang 3.1n) https://eccc.weizmann.ac.il/report/2021/023/ ; Williams ACC lower bounds https://people.csail.mit.edu/rrw/acc-lbs-journal-final.pdf ; GCT no-go arXiv 1611.00827, 1901.04576 ; proof-complexity surveys https://www.doc.ic.ac.uk/~itzamere/siglog.pdf , https://www.cs.mcgill.ca/~robere/files/ProofOpenProblems.pdf , https://export.arxiv.org/pdf/2504.04416 .
+Findings in research/literature/frontier-map-2026-12-24.md. Conclusion: no approach is close; best general circuit bound is linear. A "3.5n" preprint claim is unverified.
