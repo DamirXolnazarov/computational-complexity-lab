@@ -39,3 +39,9 @@
 - Result n=4 [experiment; each value is a SAT/UNSAT proof, valid if encoding is correct]: cost histogram {0:6, 1:64, 2:456, 3:2474, 4:10624, 5:24184, 6:25008, 7:2720}; total 65536; 222 classes; max cost 7.
 - Not yet verified: comparison with published tables (Knuth TAOCP 7.1.2 — recalled max 7 for n=4, 222 classes; unverified citation). Edge convention: constants and inputs free, negation of an input costs 1 gate when the function is a bare negated input.
 - Uncertain/next: n=5 (616,126 classes; hard instances likely far slower — measure UNSAT time vs r to see the scaling of *proving* optimality). Nothing asymptotic follows from any of this.
+
+## 2026-12-24 — Experiment 005: UNSAT proof time vs gate count, one random 5-var function (f=0x9f767c44)
+- [experiment, single function, n=1 sample] r=4: 0.05s, r=5: 0.47s, r=6: 10.1s, r=7: >250s (killed; not completed). Growth ≈ 10–20× per extra gate.
+- Harness flaw: SIGALRM cannot interrupt the C solver, so per-call limits did not work. Fix: run solver in a subprocess or use a solver with a conflict budget (e.g. Glucose via PySAT solve_limited).
+- Interpretation: proving a *specific small* lower bound is expensive for CDCL on this encoding; says nothing about asymptotics or about all algorithms. Single sample: no statistical claim.
+- Honest status note (asked "when can we solve it"): no timeline; P vs NP open; our results so far replicate known phenomena.
