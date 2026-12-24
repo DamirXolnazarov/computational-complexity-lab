@@ -26,3 +26,8 @@
 - Model caveat: I did not allow a gate to use the same node twice, and constants are free; both are conventions that affect small counts. Compare against published tables (Knuth, TAOCP 7.1.2) before quoting numbers — not yet verified.
 - Limit: BFS state explosion at n=4 (570k states at n=3, size 4). Next: SAT encoding of "∃ circuit of size s computing f" and use symmetry (NPN classes) to reach n=4, 5.
 - Relevance: tiny exact values are proven by exhaustion, but say nothing asymptotic. Best known explicit lower bounds on general circuit size are only linear (~3.1n for B2, from memory, verify); that gap is exactly where the field is stuck.
+
+## 2026-12-24 — Lean + Mathlib working; first formalization
+- Lean 4.37.1, Mathlib cache fetched, `import Mathlib` checks in ~90 s cold (lean/Basic/Smoke.lean).
+- Proved in Lean (lean/Theorems/SatVerifier.lean): `verify_iff` (boolean verifier ⇔ declarative CNF semantics) and `satisfiable_iff_exists_accepting`. [proved, machine-checked; routine]
+- Not proved, honestly flagged in file: (1) `steps_linear` is vacuous (steps defined = size); (2) certificate is an infinite assignment, not poly-length; (3) no Turing-machine model, so this is NOT yet "SAT ∈ NP". Mathlib's complexity-class infrastructure is thin; a cost model must be chosen and defended.
