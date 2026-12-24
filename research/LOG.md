@@ -18,3 +18,11 @@
 1. Literature map: proof-complexity hierarchy (Resolution < Cutting Planes < Frege < Extended Frege) and the Cook–Reckhow theorem (NP = coNP iff a poly-bounded propositional proof system exists). Verify statements from primary sources before citing.
 2. Lean: formalize "SAT ∈ NP" verifier (certificate check is polynomial) once toolchain finishes.
 3. Small-case circuit complexity (notebook subproblem 5) as a tractable independent investigation.
+
+## 2026-12-24 — Experiment 003: exact minimum circuit size, n ≤ 3, basis B2
+- Method: exhaustive BFS over circuit states (python/algorithms/min_circuit.py). Constants and the n inputs cost 0. Gates: any of 16 two-input ops on two distinct earlier nodes. [experiment, but exhaustive => exact within this model]
+- n=2: 4 functions cost 0, 12 cost 1.
+- n=3 histogram (256 functions): cost 0:5, 1:33, 2:114, 3:80, 4:24. Max cost = 4. Total checks to 256 ✓.
+- Model caveat: I did not allow a gate to use the same node twice, and constants are free; both are conventions that affect small counts. Compare against published tables (Knuth, TAOCP 7.1.2) before quoting numbers — not yet verified.
+- Limit: BFS state explosion at n=4 (570k states at n=3, size 4). Next: SAT encoding of "∃ circuit of size s computing f" and use symmetry (NPN classes) to reach n=4, 5.
+- Relevance: tiny exact values are proven by exhaustion, but say nothing asymptotic. Best known explicit lower bounds on general circuit size are only linear (~3.1n for B2, from memory, verify); that gap is exactly where the field is stuck.
