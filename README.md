@@ -72,6 +72,9 @@ specific bit-stack TM2 development, the audits, and the experiments; none of the
 ## Audit documents (2026-12-25)
 `docs/THEOREM_AUDIT.md` (every Lean theorem, axioms, caveats) · `docs/EXPERIMENTS_AUDIT.md` (reproduction + independent checkers) · `docs/LITERATURE_VERIFIED.md` (what was read in primary sources, what was not) · `docs/READINESS_ASSESSMENT.md` (verdict and next steps) · `docs/SAT_NP_DEPENDENCY_MAP.md` · `docs/REPORT.md` (older, partly superseded).
 
+## License and citation
+Released under the **MIT License** (see `LICENSE`). To cite, see `CITATION.cff` (GitHub's "Cite this repository" button reads it). This is an independent learning and verification project, not peer-reviewed research; most code and proofs were written by an AI assistant (Claude, Anthropic) under the author's direction.
+
 ## Honesty policy
 Claims are tagged by how they were checked (machine-checked / exact computation / replication of a
 known result / from memory and unverified). Citations in the literature notes come from search

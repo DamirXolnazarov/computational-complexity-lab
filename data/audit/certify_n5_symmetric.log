@@ -1,0 +1,19 @@
+{"f": "0xfffffffe", "cost": 4, "r": 3, "ub_simulated": true, "unsat": true, "proof_bytes": 2026, "verified": true, "secs": 0.1}
+{"f": "0x1161668", "cost": null, "skipped": true}
+{"f": "0xfffefee8", "cost": null, "skipped": true}
+{"f": "0xe997977e", "cost": null, "skipped": true}
+{"f": "0x117177e", "cost": null, "skipped": true}
+{"f": "0xe9969668", "cost": null, "skipped": true}
+{"f": "0x10116", "cost": null, "skipped": true}
+{"f": "0x177e7ee8", "cost": null, "skipped": true}
+{"f": "0x16686880", "cost": null, "skipped": true}
+{"f": "0xe8818116", "cost": null, "skipped": true}
+{"f": "0xfee8e880", "cost": null, "skipped": true}
+{"f": "0xfee9e996", "cost": null, "skipped": true}
+{"f": "0x177f7ffe", "cost": null, "skipped": true}
+{"f": "0x96696996", "cost": 4, "r": 3, "ub_simulated": true, "unsat": true, "proof_bytes": 6321, "verified": true, "secs": 0.2}
+{"f": "0x977e7ee8", "cost": null, "skipped": true}
+{"f": "0x69969668", "cost": null, "skipped": true}
+{"f": "0x977f7ffe", "cost": null, "skipped": true}
+/Users/damirbekx/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

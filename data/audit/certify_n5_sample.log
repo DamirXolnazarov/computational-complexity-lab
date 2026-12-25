@@ -1,0 +1,41 @@
+{"f": "0xffccffcc", "cost": 1, "skipped": true}
+{"f": "0xffff0000", "cost": 0, "skipped": true}
+{"f": "0x22222222", "cost": 1, "skipped": true}
+{"f": "0xcccccccc", "cost": 0, "skipped": true}
+{"f": "0xfafafafa", "cost": 1, "skipped": true}
+{"f": "0xff00ff00", "cost": 0, "skipped": true}
+{"f": "0xff0000", "cost": 1, "skipped": true}
+{"f": "0xa0a0a0a0", "cost": 1, "skipped": true}
+{"f": "0xf0f00000", "cost": 1, "skipped": true}
+{"f": "0x3c3c3c3c", "cost": 1, "skipped": true}
+{"f": "0x3333cccc", "cost": 1, "skipped": true}
+{"f": "0xcc00cc", "cost": 1, "skipped": true}
+{"f": "0xcccc0000", "cost": 1, "skipped": true}
+{"f": "0xffffff00", "cost": 1, "skipped": true}
+{"f": "0x33333c3c", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 407, "verified": true, "secs": 0.1}
+{"f": "0x3c3c", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 415, "verified": true, "secs": 0.1}
+{"f": "0xf000f00", "cost": 1, "skipped": true}
+{"f": "0xf0f0f0f0", "cost": 0, "skipped": true}
+{"f": "0xaaaa", "cost": 1, "skipped": true}
+{"f": "0x44444444", "cost": 1, "skipped": true}
+{"f": "0x33cc0000", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 79, "verified": true, "secs": 0.1}
+{"f": "0xf0f0", "cost": 1, "skipped": true}
+{"f": "0x880088", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 74, "verified": true, "secs": 0.1}
+{"f": "0x50505050", "cost": 1, "skipped": true}
+{"f": "0x30303030", "cost": 1, "skipped": true}
+{"f": "0xaa00aa00", "cost": 1, "skipped": true}
+{"f": "0x33330000", "cost": 1, "skipped": true}
+{"f": "0xa0a0a0a", "cost": 1, "skipped": true}
+{"f": "0xc0c0", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 74, "verified": true, "secs": 0.1}
+{"f": "0xeeeeeeee", "cost": 1, "skipped": true}
+{"f": "0x5500aa00", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 73, "verified": true, "secs": 0.1}
+{"f": "0x55505550", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 240, "verified": true, "secs": 0.1}
+{"f": "0xf000f000", "cost": 1, "skipped": true}
+{"f": "0xcc00cc00", "cost": 1, "skipped": true}
+{"f": "0xc8c8c8c8", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 78, "verified": true, "secs": 0.1}
+{"f": "0xffaaaaaa", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 68, "verified": true, "secs": 0.0}
+{"f": "0x5599aa66", "cost": 3, "r": 2, "ub_simulated": true, "unsat": true, "proof_bytes": 494, "verified": true, "secs": 0.0}
+{"f": "0xf5f5f0f0", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 215, "verified": true, "secs": 0.0}
+{"f": "0x50a050a0", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 73, "verified": true, "secs": 0.0}
+{"f": "0xc0c00000", "cost": 2, "r": 1, "ub_simulated": true, "unsat": true, "proof_bytes": 68, "verified": true, "secs": 0.0}
+SUMMARY sampled=40 certified_candidates=13 verified=13 ub_ok=13 cost_hist=[(2, 12), (3, 1)]

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below. It is an independent learning and verification project, not peer-reviewed research."
+title: "Computational Complexity Lab: a machine-checked foundation around P vs NP (Lean 4 + experiments)"
+type: software
+authors:
+  - family-names: Xolnazarov
+    given-names: Damirbek
+repository-code: "https://github.com/DamirXolnazarov/computational-complexity-lab"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-26"
+abstract: >-
+  An independent learning and verification project around the P vs NP question. It contains Lean 4 + Mathlib
+  proofs of standard results in a bit-stack Turing-machine model (P subset of NP, composition of machines, Karp
+  reductions, SAT in NP), reproducible SAT-based experiments (exact minimum circuit sizes of all 4-variable Boolean
+  functions with DRAT-certified lower bounds, a shortest-resolution-proof computation), and audit documents.
+  It does not solve P vs NP and contains no new mathematical theorem. Most code and proofs were written by an AI
+  assistant (Claude, Anthropic) under the author's direction; all Lean proofs are checked by the Lean kernel.
+keywords:
+  - computational complexity
+  - P versus NP
+  - Lean 4
+  - SAT
+  - circuit complexity
+  - formal verification
