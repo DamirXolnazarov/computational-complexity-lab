@@ -155,3 +155,9 @@ Files: lean/Theorems/OutputBound.lean, lean/Theorems/Karp.lean. No sorry; axioms
 - `PeqNPB_of_NPHard_in_P` and `NPCompleteB_in_P_iff`: for an NP-complete language L, L ∈ P ⇔ P = NP. [machine-checked, standard theorem]
 - Not proved: any concrete language is NP-complete (SAT is not yet shown in NP at machine level, and Cook–Levin is far off). `Karp_refl` omitted (needs an identity-copy machine).
 - Honest scope: this is the standard formal foundation of NP-completeness theory. It does not say anything about whether P = NP.
+
+## 2026-12-25 — Published
+- Public repo: https://github.com/DamirXolnazarov/computational-complexity-lab (account DamirXolnazarov, chosen by the user). Pushed `main` only. 26 commits, all authored as Damirbek Xolnazarov <damirbekx@tashschool.org> (history rewritten before first push at the user's request; old email scrubbed from history and refs).
+- README states plainly: does not solve P vs NP; AI-assisted; what is proved, what is not, model caveats.
+- No LICENSE file added (default = all rights reserved; others may view but not reuse). Decision pending with the user.
+- `lean/WIP/SatEnc.lean` (contains `sorry`) is in the repo but outside the `Theorems` library; README says so.
