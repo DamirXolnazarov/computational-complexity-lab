@@ -108,3 +108,9 @@ Findings in research/literature/frontier-map-2026-12-24.md. Conclusion: no appro
 - Axioms: propext, Classical.choice, Quot.sound only; no sorry. [machine-checked]
 - Status of novelty: this is the standard self-reducibility argument (textbook), formalized by us. NOT a new result. Value: first complete, gap-free Lean theorem about the P/NP landscape in the lab; reusable.
 - Not formalized: that running `search` costs polynomial time given a polynomial-time D (needs a cost model for the surrounding computation; `subst` is linear in formula size by inspection, not yet proved).
+
+## 2026-12-25 — Experiment 013 result: PHP(3 pigeons, 2 holes) minimum DAG-resolution refutation = 10 derived clauses
+- s=9: UNSAT (599.8 s); s=10: SAT (6.9 s); the s=10 proof passed the independent replay checker (`check_proof`). [exact, within the stated model: no weakening, no tautologies, DAG reuse allowed, pivot-resolution on one variable per step]
+- Time to *prove* "no 9-step proof" ≈ 600 s vs 7 s to *find* the 10-step proof: a concrete instance of finding ≪ certifying-nonexistence cost in this encoding (UNSAT growth ≈ 6× → 22× per step, 4.5 → 27 → 600 s). Single instance; encoding-dependent; says nothing about P vs NP.
+- Lower bound validity rests on the encoding not being over-constrained (tautology exclusion is WLOG; I have not independently re-derived this).
+- Not yet done: PHP n=3 (min length unknown, far beyond this encoding), tree-like mode, comparison with Haken-type bounds.
