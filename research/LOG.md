@@ -101,3 +101,10 @@ Findings in research/literature/frontier-map-2026-12-24.md. Conclusion: no appro
 - **Bug caught:** first version allowed tautological derived clauses and excluded pivot literals from the resolvent; that is unsound (resolving a tautology drops a literal that should stay). It reported "5 steps" for PHP n=2. After forbidding tautologies (WLOG for refutations) that size is UNSAT. Lesson: 2nd time a plausible-looking small number was wrong; always replay proofs independently.
 - PHP n=2 (3 pigeons, 2 holes), UNSAT proofs [valid lower bounds if the encoding is not over-constrained]: no refutation with ≤ 8 derived clauses; times 0.3 s (s=6), 4.5 s (s=7), 27 s (s=8): ≈ 6× per step. Search continues in background (data/minres_php2.log); exact optimum pending. Note the irony: proving a *lower bound on proof length* by SAT itself becomes hard — the same verification-vs-search flavour as the main question, at toy scale.
 - Not claimed: nothing asymptotic. Exact minimum proof sizes for PHP n ≥ 3 are out of reach with this encoding.
+
+## 2026-12-25 — PROVED (Lean): SAT search-to-decision (lean/Theorems/SearchToDecision.lean)
+- `sat_subst_iff`: Sat(φ[x:=b]) a ⇔ Sat φ (a with x↦b). `sat_exists_bit`: satisfiable φ ⇒ some bit keeps it satisfiable.
+- `search_correct`: for any oracle D with D ψ = true ⇔ Satisfiable ψ, if φ is satisfiable and `vs` covers its variables, then `assignOf (search D vs φ)` satisfies φ. `search_length`: exactly |vs| oracle calls. 
+- Axioms: propext, Classical.choice, Quot.sound only; no sorry. [machine-checked]
+- Status of novelty: this is the standard self-reducibility argument (textbook), formalized by us. NOT a new result. Value: first complete, gap-free Lean theorem about the P/NP landscape in the lab; reusable.
+- Not formalized: that running `search` costs polynomial time given a polynomial-time D (needs a cost model for the surrounding computation; `subst` is linear in formula size by inspection, not yet proved).
