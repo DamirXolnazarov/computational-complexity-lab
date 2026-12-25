@@ -79,3 +79,368 @@ def vM_move_I_T := loop_move vM 1 2 0 3 vreg vset (by decide) vset_vset vset_vre
 def vM_move_T_W := loop_move vM 2 3 3 4 vreg vset (by decide) vset_vset vset_vreg rfl
 def vM_move_Xr_X := loop_move vM 3 4 1 2 vreg vset (by decide) vset_vset vset_vreg rfl
 def vM_restoreA := loop_move vM 9 4 3 4 vreg vset (by decide) vset_vset vset_vreg rfl
+
+/-! ## P3: single-step lemmas for the scan phase -/
+
+abbrev VStk := Fin 6 → List Bool
+abbrev VCfg := Cfg (fun _ : Fin 6 => Bool) (Fin 19) VS
+abbrev VF := flip bind vM.toFin.step
+
+/-- Target label of the token dispatch at label 4. -/
+def tgt (b1 b2 : Bool) : Fin 19 :=
+  match b1, b2 with
+  | false, false => 5
+  | false, true => 6
+  | true, false => 7
+  | true, true => 8
+
+theorem v4_pair (v : VS) (S : VStk) (b1 b2 : Bool) (r : List Bool) (hS : S 2 = b1 :: b2 :: r) :
+    vM.toFin.step ⟨some 4, v, S⟩ =
+      some ⟨some (tgt b1 b2), (some b1, some b2, v.2.2), Function.update S 2 r⟩ := by
+  show some (stepAux (vM.m 4) v S) = _
+  cases b1 <;> cases b2 <;> simp [vM, stepAux, hS, tgt] <;> rfl
+
+theorem v4_one (v : VS) (S : VStk) (b : Bool) (hS : S 2 = [b]) :
+    vM.toFin.step ⟨some 4, v, S⟩ =
+      some ⟨some 13, (some b, none, v.2.2), Function.update S 2 []⟩ := by
+  show some (stepAux (vM.m 4) v S) = _
+  simp [vM, stepAux, hS]
+  rfl
+
+theorem v4_nil (v : VS) (S : VStk) (hS : S 2 = []) :
+    vM.toFin.step ⟨some 4, v, S⟩ =
+      some ⟨some 12, (none, none, v.2.2), Function.update S 2 []⟩ := by
+  show some (stepAux (vM.m 4) v S) = _
+  simp [vM, stepAux, hS]
+  rfl
+
+theorem v5_cons (v : VS) (S : VStk) (h : Bool) (t : List Bool) (hS : S 4 = h :: t) :
+    vM.toFin.step ⟨some 5, v, S⟩ =
+      some ⟨some 4, (some h, v.2.1, v.2.2), Function.update (Function.update S 4 t) 3 (h :: S 3)⟩ := by
+  show some (stepAux (vM.m 5) v S) = _
+  simp [vM, stepAux, hS]
+  rfl
+
+theorem v5_nil (v : VS) (S : VStk) (hS : S 4 = []) :
+    vM.toFin.step ⟨some 5, v, S⟩ =
+      some ⟨some 4, (none, v.2.1, v.2.2), Function.update (Function.update S 4 []) 3 (false :: S 3)⟩ := by
+  show some (stepAux (vM.m 5) v S) = _
+  simp [vM, stepAux, hS]
+  rfl
+
+theorem v6_step (v : VS) (S : VStk) :
+    vM.toFin.step ⟨some 6, v, S⟩ =
+      some ⟨some 9, ((S 4).head?, v.2.1, v.2.2 || ((S 4).head?).getD false), S⟩ := by
+  show some (stepAux (vM.m 6) v S) = _
+  simp [vM, stepAux]
+  rfl
+
+theorem v7_step (v : VS) (S : VStk) :
+    vM.toFin.step ⟨some 7, v, S⟩ =
+      some ⟨some 9, ((S 4).head?, v.2.1, v.2.2 || !(((S 4).head?).getD false)), S⟩ := by
+  show some (stepAux (vM.m 7) v S) = _
+  simp [vM, stepAux]
+  rfl
+
+theorem v8_step (v : VS) (S : VStk) :
+    vM.toFin.step ⟨some 8, v, S⟩ = some ⟨some 10, v, S⟩ := by
+  show some (stepAux (vM.m 8) v S) = _
+  simp [vM, stepAux]
+  rfl
+
+theorem v11_sat (v : VS) (S : VStk) (hv : v.2.2 = true) :
+    vM.toFin.step ⟨some 11, v, S⟩ = some ⟨some 4, (v.1, v.2.1, false), S⟩ := by
+  show some (stepAux (vM.m 11) v S) = _
+  simp [vM, stepAux, hv]
+  rfl
+
+theorem v11_unsat (v : VS) (S : VStk) (hv : v.2.2 = false) :
+    vM.toFin.step ⟨some 11, v, S⟩ = some ⟨some 13, v, S⟩ := by
+  show some (stepAux (vM.m 11) v S) = _
+  simp [vM, stepAux, hv]
+  rfl
+
+theorem v12_step (v : VS) (S : VStk) :
+    vM.toFin.step ⟨some 12, v, S⟩ =
+      some ⟨some (if (S 3).head?.isNone && !v.2.2 then 17 else 13),
+        ((S 3).head?, v.2.1, v.2.2), S⟩ := by
+  show some (stepAux (vM.m 12) v S) = _
+  simp [vM, stepAux]
+  split_ifs <;> rfl
+
+/-! ## P4: cleanup chains -/
+
+/-- Final stacks: output stack holds `[b]`, everything else empty. -/
+def fin (b : Bool) : VStk := fun k => if k = 5 then [b] else []
+
+def vM_clear13 := loop_clear vM 13 14 2 vreg vset vset_vset vset_vreg rfl
+def vM_clear14 := loop_clear vM 14 15 4 vreg vset vset_vset vset_vreg rfl
+def vM_clear15 := loop_clear vM 15 16 3 vreg vset vset_vset vset_vreg rfl
+def vM_clear17 := loop_clear vM 17 18 4 vreg vset vset_vset vset_vreg rfl
+
+theorem v16_step (v : VS) (S : VStk) :
+    vM.toFin.step ⟨some 16, v, S⟩ =
+      some ⟨none, (none, none, false), Function.update S 5 (false :: S 5)⟩ := by
+  show some (stepAux (vM.m 16) v S) = _
+  simp [vM, stepAux]
+  rfl
+
+theorem v18_step (v : VS) (S : VStk) :
+    vM.toFin.step ⟨some 18, v, S⟩ =
+      some ⟨none, (none, none, false), Function.update S 5 (true :: S 5)⟩ := by
+  show some (stepAux (vM.m 18) v S) = _
+  simp [vM, stepAux]
+  rfl
+
+/-- Reject chain from label 13: clears X, W, T, outputs `false`. Exact step count
+(written last-stage-first because `iterate_add_apply` applies its first summand last). -/
+theorem v_reject (v : VS) (S : VStk) (h0 : S 0 = []) (h1 : S 1 = []) (h5 : S 5 = []) :
+    VF^[1 + (((S 3).length + 1) + (((S 4).length + 1) + ((S 2).length + 1)))]
+        (some ⟨some 13, v, S⟩) =
+      some ⟨none, (none, none, false), fin false⟩ := by
+  obtain ⟨S1, a0, a1, run1⟩ := vM_clear13 (S 2) v S rfl
+  have b4 : S1 4 = S 4 := a1 4 (by decide)
+  have b3 : S1 3 = S 3 := a1 3 (by decide)
+  obtain ⟨S2, c0, c1, run2⟩ := vM_clear14 (S1 4) (vset v none) S1 rfl
+  have d3 : S2 3 = S 3 := by rw [c1 3 (by decide), b3]
+  obtain ⟨S3, e0, e1, run3⟩ := vM_clear15 (S2 3) (vset (vset v none) none) S2 rfl
+  rw [b4] at run2
+  rw [d3] at run3
+  rw [Function.iterate_add_apply VF 1 _ _, Function.iterate_add_apply VF ((S 3).length + 1) _ _,
+    Function.iterate_add_apply VF ((S 4).length + 1) ((S 2).length + 1) _]
+  refine Eq.trans (congrArg (fun x => VF^[1] (VF^[(S 3).length + 1] (VF^[(S 4).length + 1] x))) run1) ?_
+  refine Eq.trans (congrArg (fun x => VF^[1] (VF^[(S 3).length + 1] x)) run2) ?_
+  refine Eq.trans (congrArg (fun x => VF^[1] x) run3) ?_
+  rw [Function.iterate_one]
+  refine Eq.trans (v16_step _ _) ?_
+  have hS3_5 : S3 5 = [] := by rw [e1 5 (by decide), c1 5 (by decide), a1 5 (by decide), h5]
+  congr 1
+  apply cfg_ext
+  · rfl
+  · rfl
+  · intro k
+    fin_cases k
+    · simp [fin, Function.update_apply, e1 0 (by decide), c1 0 (by decide), a1 0 (by decide), h0]
+    · simp [fin, Function.update_apply, e1 1 (by decide), c1 1 (by decide), a1 1 (by decide), h1]
+    · simp [fin, Function.update_apply, e1 2 (by decide), c1 2 (by decide), a0]
+    · simp [fin, Function.update_apply, e0]
+    · simp [fin, Function.update_apply, e1 4 (by decide), c0]
+    · simp [fin, Function.update_apply, hS3_5]
+
+/-- Accept chain from label 17: clears W, outputs `true`. -/
+theorem v_accept (v : VS) (S : VStk) (h0 : S 0 = []) (h1 : S 1 = []) (h2 : S 2 = []) (h3 : S 3 = [])
+    (h5 : S 5 = []) :
+    VF^[1 + ((S 4).length + 1)] (some ⟨some 17, v, S⟩) =
+      some ⟨none, (none, none, false), fin true⟩ := by
+  obtain ⟨S1, a0, a1, run1⟩ := vM_clear17 (S 4) v S rfl
+  rw [Function.iterate_add_apply VF 1 _ _]
+  refine Eq.trans (congrArg (fun x => VF^[1] x) run1) ?_
+  rw [Function.iterate_one]
+  refine Eq.trans (v18_step _ _) ?_
+  have hS1_5 : S1 5 = [] := by rw [a1 5 (by decide), h5]
+  congr 1
+  apply cfg_ext
+  · rfl
+  · rfl
+  · intro k
+    fin_cases k
+    · simp [fin, Function.update_apply, a1 0 (by decide), h0]
+    · simp [fin, Function.update_apply, a1 1 (by decide), h1]
+    · simp [fin, Function.update_apply, a1 2 (by decide), h2]
+    · simp [fin, Function.update_apply, a1 3 (by decide), h3]
+    · simp [fin, Function.update_apply, a0]
+    · simp [fin, Function.update_apply, hS1_5]
+
+/-! ## P1: decode loop (label 0) -/
+
+theorem v0_dbl (v : VS) (S : VStk) (b : Bool) (r : List Bool) (hS : S 0 = b :: b :: r) :
+    vM.toFin.step ⟨some 0, v, S⟩ =
+      some ⟨some 0, (some b, some b, v.2.2), Function.update (Function.update S 0 r) 1 (b :: S 1)⟩ := by
+  show some (stepAux (vM.m 0) v S) = _
+  simp [vM, stepAux, hS]
+  rfl
+
+theorem v0_ne (v : VS) (S : VStk) (b1 b2 : Bool) (r : List Bool) (hne : b1 ≠ b2)
+    (hS : S 0 = b1 :: b2 :: r) :
+    vM.toFin.step ⟨some 0, v, S⟩ =
+      some ⟨some 1, (some b1, some b2, v.2.2), Function.update S 0 r⟩ := by
+  show some (stepAux (vM.m 0) v S) = _
+  simp [vM, stepAux, hS, hne]
+  rfl
+
+theorem v0_one (v : VS) (S : VStk) (b : Bool) (hS : S 0 = [b]) :
+    vM.toFin.step ⟨some 0, v, S⟩ =
+      some ⟨some 1, (some b, none, v.2.2), Function.update S 0 []⟩ := by
+  show some (stepAux (vM.m 0) v S) = _
+  simp [vM, stepAux, hS]
+  rfl
+
+theorem v0_nil (v : VS) (S : VStk) (hS : S 0 = []) :
+    vM.toFin.step ⟨some 0, v, S⟩ =
+      some ⟨some 1, (none, none, v.2.2), Function.update S 0 []⟩ := by
+  show some (stepAux (vM.m 0) v S) = _
+  simp [vM, stepAux, hS]
+  rfl
+
+/-- Decode loop: consumes doubled-bit pairs from I, accumulating on Xr; stops at the first non-double.
+The leftover input is exactly `decWAux z`. -/
+theorem v_decode : ∀ (n : ℕ) (z W : List Bool) (v : VS) (S : VStk), z.length = n → S 0 = z → S 1 = W →
+    ∃ (k : ℕ) (rest : List Bool) (v' : VS) (S' : VStk), k ≤ z.length + 1 ∧ rest.length ≤ z.length ∧
+      rest = decWAux z ∧ S' 0 = rest ∧ S' 1 = decLoop z W ∧ (∀ j, j ≠ 0 → j ≠ 1 → S' j = S j) ∧
+      v'.2.2 = v.2.2 ∧ VF^[k] (some ⟨some 0, v, S⟩) = some ⟨some 1, v', S'⟩ := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro z W v S hn h0 h1
+    match z, hn, h0 with
+    | [], hn, h0 =>
+      refine ⟨1, [], (none, none, v.2.2), Function.update S 0 [], by simp, by simp, by simp [decWAux],
+        by simp, by simp [decLoop, Function.update_of_ne, h1], ?_, rfl, ?_⟩
+      · intro j hj _; simp [Function.update_of_ne hj]
+      · rw [Function.iterate_one]; exact congrArg id (v0_nil v S h0)
+    | [b], hn, h0 =>
+      refine ⟨1, [], (some b, none, v.2.2), Function.update S 0 [], by simp, by simp, by simp [decWAux],
+        by simp, by simp [decLoop, Function.update_of_ne, h1], ?_, rfl, ?_⟩
+      · intro j hj _; simp [Function.update_of_ne hj]
+      · rw [Function.iterate_one]; exact congrArg id (v0_one v S b h0)
+    | b1 :: b2 :: r, hn, h0 =>
+      by_cases hb : b1 = b2
+      · subst hb
+        have hstep := v0_dbl v S b1 r h0
+        obtain ⟨k, rest, v', S', hk, hrest, e5, e0, e1, e3, e4, hrun⟩ :=
+          ih r.length (by simp at hn; omega) r (b1 :: W) (some b1, some b1, v.2.2)
+            (Function.update (Function.update S 0 r) 1 (b1 :: S 1)) rfl (by simp) (by simp [h1])
+        refine ⟨k + 1, rest, v', S', by simp at hk ⊢; omega, by simp at hrest ⊢; omega,
+          by rw [e5]; simp [decWAux], e0, ?_, ?_, e4, ?_⟩
+        · rw [e1]; simp [decLoop]
+        · intro j hj0 hj1
+          rw [e3 j hj0 hj1]; simp [Function.update_of_ne hj0, Function.update_of_ne hj1]
+        · rw [Function.iterate_succ_apply]
+          refine Eq.trans (congrArg (fun x => VF^[k] x) (show VF (some ⟨some 0, v, S⟩) = _ from hstep)) ?_
+          exact hrun
+      · refine ⟨1, r, (some b1, some b2, v.2.2), Function.update S 0 r, by simp,
+          by simp only [List.length_cons]; omega, by simp [decWAux, hb], by simp,
+          by simp [decLoop, hb, Function.update_of_ne, h1], ?_, rfl, ?_⟩
+        · intro j hj _; simp [Function.update_of_ne hj]
+        · rw [Function.iterate_one]; exact congrArg id (v0_ne v S b1 b2 r hb h0)
+
+/-! ## P2: prepare phase -/
+
+theorem decWAux_length_le (z : List Bool) : (decWAux z).length ≤ z.length := by
+  induction' h : z.length using Nat.strong_induction_on with n ih generalizing z
+  subst h
+  match z with
+  | [] => simp [decWAux]
+  | [b] => simp [decWAux]
+  | b1 :: b2 :: r =>
+    rw [decWAux]
+    split_ifs
+    · have := ih r.length (by simp) r rfl
+      simp; omega
+    · simp; omega
+
+theorem v_prepare (z : List Bool) :
+    ∃ (k : ℕ) (v4 : VS) (S4 : VStk), k ≤ 4 * z.length + 4 ∧ S4 0 = [] ∧ S4 1 = [] ∧ S4 2 = dec z ∧
+      S4 3 = [] ∧ S4 4 = decWAux z ∧ S4 5 = [] ∧ v4.2.2 = false ∧
+      VF^[k] (some (initList vM.toFin z)) = some ⟨some 4, v4, S4⟩ := by
+  let S0 : VStk := (initList vM.toFin z).stk
+  have a0 : S0 0 = z := by simp [S0, btm_init_stk]
+  have a1 : S0 1 = [] := by simp [S0, btm_init_stk]
+  have a2 : S0 2 = [] := by simp [S0, btm_init_stk]
+  have a3 : S0 3 = [] := by simp [S0, btm_init_stk]
+  have a4 : S0 4 = [] := by simp [S0, btm_init_stk]
+  have a5 : S0 5 = [] := by simp [S0, btm_init_stk]
+  have hinit : initList vM.toFin z = (⟨some 0, (none, none, false), S0⟩ : VCfg) := rfl
+  obtain ⟨k0, rest, v1, S1, hk0, hrest, hreq, e0, e1, e3, e4, run1⟩ :=
+    v_decode z.length z [] (none, none, false) S0 rfl a0 a1
+  have hl := decLoop_length z []
+  simp only [List.length_nil, zero_add] at hl
+  have s1_2 : S1 2 = [] := by rw [e3 2 (by decide) (by decide), a2]
+  have s1_3 : S1 3 = [] := by rw [e3 3 (by decide) (by decide), a3]
+  have s1_4 : S1 4 = [] := by rw [e3 4 (by decide) (by decide), a4]
+  have s1_5 : S1 5 = [] := by rw [e3 5 (by decide) (by decide), a5]
+  -- move I -> T
+  obtain ⟨S2, f0, f3, f4, run2⟩ := vM_move_I_T (S1 0) v1 S1 rfl
+  have s2_3 : S2 3 = rest.reverse := by rw [f3, e0, s1_3]; simp
+  have s2_1 : S2 1 = decLoop z [] := by rw [f4 1 (by decide) (by decide), e1]
+  have s2_2 : S2 2 = [] := by rw [f4 2 (by decide) (by decide), s1_2]
+  have s2_4 : S2 4 = [] := by rw [f4 4 (by decide) (by decide), s1_4]
+  have s2_5 : S2 5 = [] := by rw [f4 5 (by decide) (by decide), s1_5]
+  -- move T -> W
+  obtain ⟨S3, g0, g3, g4, run3⟩ := vM_move_T_W (S2 3) (vset v1 none) S2 rfl
+  have s3_4 : S3 4 = decWAux z := by rw [g3, s2_3, s2_4]; simp [hreq]
+  have s3_1 : S3 1 = decLoop z [] := by rw [g4 1 (by decide) (by decide), s2_1]
+  have s3_2 : S3 2 = [] := by rw [g4 2 (by decide) (by decide), s2_2]
+  have s3_0 : S3 0 = [] := by rw [g4 0 (by decide) (by decide), f0]
+  have s3_5 : S3 5 = [] := by rw [g4 5 (by decide) (by decide), s2_5]
+  -- move Xr -> X
+  obtain ⟨S4, h1, h2, h4, run4⟩ := vM_move_Xr_X (S3 1) (vset (vset v1 none) none) S3 rfl
+  have s4_2 : S4 2 = dec z := by rw [h2, s3_1, s3_2]; simp [dec]
+  have s4_0 : S4 0 = [] := by rw [h4 0 (by decide) (by decide), s3_0]
+  have s4_3 : S4 3 = [] := by rw [h4 3 (by decide) (by decide), g0]
+  have s4_4 : S4 4 = decWAux z := by rw [h4 4 (by decide) (by decide), s3_4]
+  have s4_5 : S4 5 = [] := by rw [h4 5 (by decide) (by decide), s3_5]
+  have hsat : (vset (vset (vset v1 none) none) none).2.2 = false := by simp [vset, e4]
+  have hr1 : (S1 0).length ≤ z.length := by rw [e0]; exact hrest
+  have hr3 : (S2 3).length ≤ z.length := by rw [s2_3]; simpa using hrest
+  have hr4 : (S3 1).length ≤ z.length := by rw [s3_1]; exact hl
+  refine ⟨((S3 1).length + 1) + (((S2 3).length + 1) + (((S1 0).length + 1) + k0)),
+    vset (vset (vset v1 none) none) none, S4, by omega, s4_0, h1, s4_2, s4_3, s4_4, s4_5, hsat, ?_⟩
+  rw [hinit, Function.iterate_add_apply VF ((S3 1).length + 1) _ _,
+    Function.iterate_add_apply VF ((S2 3).length + 1) _ _,
+    Function.iterate_add_apply VF ((S1 0).length + 1) k0 _]
+  refine Eq.trans (congrArg (fun x => VF^[(S3 1).length + 1] (VF^[(S2 3).length + 1]
+    (VF^[(S1 0).length + 1] x))) run1) ?_
+  refine Eq.trans (congrArg (fun x => VF^[(S3 1).length + 1] (VF^[(S2 3).length + 1] x)) run2) ?_
+  refine Eq.trans (congrArg (fun x => VF^[(S3 1).length + 1] x) run3) ?_
+  exact run4
+
+/-! ## P5 helpers: run composition and the assignment-equivalence (padding trick) -/
+
+theorem v_trans {c1 c2 c3 : VCfg} {a b : ℕ} (h1 : VF^[a] (some c1) = some c2)
+    (h2 : VF^[b] (some c2) = some c3) : VF^[b + a] (some c1) = some c3 := by
+  rw [Function.iterate_add_apply]
+  exact (congrArg (fun x => VF^[b] x) h1).trans h2
+
+theorem v_one {c1 c2 : VCfg} (h : vM.toFin.step c1 = some c2) : VF^[1] (some c1) = some c2 := by
+  rw [Function.iterate_one]; exact h
+
+/-- Stacks `T` (reversed prefix) and `W` (suffix) represent the witness `w` up to trailing `false`s. -/
+def AsgEq (w T W : List Bool) : Prop := ∀ i, (T.reverse ++ W).getD i false = w.getD i false
+
+theorem getD_append_false (L : List Bool) (i : ℕ) : (L ++ [false]).getD i false = L.getD i false := by
+  by_cases h : i < L.length
+  · simp [List.getD_eq_getElem?_getD, List.getElem?_append_left h]
+  · have h : L.length ≤ i := not_lt.mp h
+    have h1 : L.getD i false = false := by simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none h]
+    rw [h1]
+    by_cases h2 : i = L.length
+    · subst h2; simp
+    · have : L.length + 1 ≤ i := by omega
+      simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none, this]
+
+theorem AsgEq_tick_cons {w T t : List Bool} (h : Bool) (hA : AsgEq w T (h :: t)) :
+    AsgEq w (h :: T) t := by
+  intro i
+  have := hA i
+  simpa [List.reverse_cons, List.append_assoc] using this
+
+theorem AsgEq_tick_nil {w T : List Bool} (hA : AsgEq w T []) : AsgEq w (false :: T) [] := by
+  intro i
+  have := hA i
+  simp only [List.append_nil] at this ⊢
+  rw [List.reverse_cons, getD_append_false]
+  exact this
+
+theorem AsgEq_head {w T W : List Bool} (hA : AsgEq w T W) :
+    W.head?.getD false = w.getD T.length false := by
+  have := hA T.length
+  rw [← this]
+  cases W with
+  | nil => simp [List.getD_eq_getElem?_getD]
+  | cons a W => simp [List.getD_eq_getElem?_getD, List.getElem?_append_right]
+
+theorem AsgEq_restore {w T W : List Bool} (hA : AsgEq w T W) : AsgEq w [] (T.reverse ++ W) := by
+  intro i; simpa using hA i
+
+def vM_restoreD := loop_move vM 10 11 3 4 vreg vset (by decide) vset_vset vset_vreg rfl
