@@ -138,7 +138,7 @@ structure BTM where
 attribute [instance] BTM.dK BTM.fK BTM.fΛ BTM.fσ
 
 /-- Forget to Mathlib's `FinTM2`. -/
-def BTM.toFin (M : BTM) : FinTM2 where
+@[reducible] def BTM.toFin (M : BTM) : FinTM2 where
   K := M.K
   k₀ := M.k0
   k₁ := M.k1
@@ -169,7 +169,7 @@ def xfer1 : Stmt (fun _ : SK M1.K M2.K => Bool) (SΛ M1.Λ M2.Λ) (Sσ M1.σ M2.
         (goto fun _ => Sum.inr (Sum.inr 1))))
 
 /-- Sequential composition: run M1, move its output to M2's input, run M2. -/
-def seqM : BTM where
+@[reducible] def seqM : BTM where
   K := SK M1.K M2.K
   k0 := Sum.inl M1.k0
   k1 := Sum.inr (Sum.inl M2.k1)
@@ -273,5 +273,277 @@ theorem xfer1_step_nil (v1 : M1.σ) (v2 : M2.σ) (o : Option Bool) (S : XS M1 M2
   rw [show S (Sum.inr (Sum.inr ())) = [] from hS] at h
   rw [h]
   rfl
+
+/-! ## Transfer loops: multi-step -/
+
+theorem xfer0_run (v1 : M1.σ) (v2 : M2.σ) :
+    ∀ (l : List Bool) (o : Option Bool) (S : XS M1 M2), S (Sum.inl M1.k1) = l →
+      (flip bind (seqM M1 M2).toFin.step)^[l.length + 1]
+          (some ⟨some (Sum.inr (Sum.inr 0)), (v1, v2, o), S⟩) =
+        some ⟨some (Sum.inr (Sum.inr 1)), (v1, v2, none),
+          Function.update (Function.update S (Sum.inl M1.k1) []) (tmpIdx M1 M2)
+            (l.reverse ++ S (tmpIdx M1 M2))⟩ := by
+  intro l
+  induction l with
+  | nil =>
+    intro o S hS
+    rw [List.length_nil, zero_add, Function.iterate_one]
+    refine (xfer0_step_nil M1 M2 v1 v2 o S hS).trans ?_
+    congr 2
+    funext j
+    by_cases h1 : j = Sum.inl M1.k1
+    · subst h1; simp [hS, Function.update_apply]
+    · by_cases h2 : j = tmpIdx M1 M2
+      · subst h2; simp [Function.update_apply]
+      · simp [Function.update_apply, h1, h2]
+  | cons b l ih =>
+    intro o S hS
+    rw [List.length_cons, Function.iterate_succ_apply]
+    have h1 : (flip bind (seqM M1 M2).toFin.step) (some ⟨some (Sum.inr (Sum.inr 0)), (v1, v2, o), S⟩) =
+        some ⟨some (Sum.inr (Sum.inr 0)), (v1, v2, some b),
+          Function.update (Function.update S (Sum.inl M1.k1) l) (tmpIdx M1 M2)
+            (b :: S (tmpIdx M1 M2))⟩ := xfer0_step_cons M1 M2 v1 v2 o S b l hS
+    rw [h1]
+    have hne : (Sum.inl M1.k1 : SK M1.K M2.K) ≠ tmpIdx M1 M2 := by simp [tmpIdx]
+    refine (ih (some b) _ (by
+      show (Function.update (Function.update S (Sum.inl M1.k1) l) (tmpIdx M1 M2)
+        (b :: S (tmpIdx M1 M2)) : XS M1 M2) (Sum.inl M1.k1) = l
+      simp [Function.update_apply, hne])).trans ?_
+    congr 2
+    funext j
+    by_cases h1 : j = Sum.inl M1.k1
+    · subst h1; simp [Function.update_apply, hne]
+    · by_cases h2 : j = tmpIdx M1 M2
+      · subst h2; simp [Function.update_apply, hne.symm, List.reverse_cons, List.append_assoc]
+      · simp [Function.update_apply, h1, h2]
+
+theorem xfer1_run (v1 : M1.σ) (v2 : M2.σ) :
+    ∀ (t : List Bool) (o : Option Bool) (S : XS M1 M2), S (tmpIdx M1 M2) = t →
+      (flip bind (seqM M1 M2).toFin.step)^[t.length + 1]
+          (some ⟨some (Sum.inr (Sum.inr 1)), (v1, v2, o), S⟩) =
+        some ⟨some (Sum.inr (Sum.inl M2.main)), (v1, v2, none),
+          Function.update (Function.update S (tmpIdx M1 M2) []) (Sum.inr (Sum.inl M2.k0))
+            (t.reverse ++ S (Sum.inr (Sum.inl M2.k0)))⟩ := by
+  intro t
+  induction t with
+  | nil =>
+    intro o S hS
+    rw [List.length_nil, zero_add, Function.iterate_one]
+    refine (xfer1_step_nil M1 M2 v1 v2 o S hS).trans ?_
+    congr 2
+    funext j
+    by_cases h1 : j = tmpIdx M1 M2
+    · subst h1; simp [hS, Function.update_apply]
+    · by_cases h2 : j = Sum.inr (Sum.inl M2.k0)
+      · subst h2; simp [Function.update_apply]
+      · simp [Function.update_apply, h1, h2]
+  | cons b t ih =>
+    intro o S hS
+    rw [List.length_cons, Function.iterate_succ_apply]
+    have h1 : (flip bind (seqM M1 M2).toFin.step) (some ⟨some (Sum.inr (Sum.inr 1)), (v1, v2, o), S⟩) =
+        some ⟨some (Sum.inr (Sum.inr 1)), (v1, v2, some b),
+          Function.update (Function.update S (tmpIdx M1 M2) t) (Sum.inr (Sum.inl M2.k0))
+            (b :: S (Sum.inr (Sum.inl M2.k0)))⟩ := xfer1_step_cons M1 M2 v1 v2 o S b t hS
+    rw [h1]
+    have hne : (tmpIdx M1 M2 : SK M1.K M2.K) ≠ Sum.inr (Sum.inl M2.k0) := by simp [tmpIdx]
+    refine (ih (some b) _ (by
+      show (Function.update (Function.update S (tmpIdx M1 M2) t) (Sum.inr (Sum.inl M2.k0))
+        (b :: S (Sum.inr (Sum.inl M2.k0))) : XS M1 M2) (tmpIdx M1 M2) = t
+      simp [Function.update_apply, hne])).trans ?_
+    congr 2
+    funext j
+    by_cases h1 : j = tmpIdx M1 M2
+    · subst h1; simp [Function.update_apply, hne]
+    · by_cases h2 : j = Sum.inr (Sum.inl M2.k0)
+      · subst h2; simp [Function.update_apply, hne.symm, List.reverse_cons, List.append_assoc]
+      · simp [Function.update_apply, h1, h2]
+
+/-! ## Phase 2 simulation (M2 inside the composite) -/
+
+theorem seqM_step_phase2 (v1 : M1.σ) (o : Option Bool) (c : Cfg (fun _ : M2.K => Bool) M2.Λ M2.σ)
+    (l : M2.Λ) (hl : c.l = some l) :
+    (seqM M1 M2).toFin.step (embCfg2 v1 o c) = some (embCfg2 v1 o (stepAux (M2.m l) c.var c.stk)) := by
+  obtain ⟨cl, cv, cs⟩ := c
+  simp only at hl; subst hl
+  show some (stepAux (lift2 (M2.m l)) (v1, cv, o) (embStk2 cs)) = _
+  exact congrArg some (lift2_stepAux (K1 := M1.K) (Λ1 := M1.Λ) (σ1 := M1.σ) (M2.m l) v1 cv o cs)
+
+theorem seqM_run_phase2 (v1 : M1.σ) (o : Option Bool) :
+    ∀ (n : ℕ) (c c' : Cfg (fun _ : M2.K => Bool) M2.Λ M2.σ),
+      (flip bind M2.toFin.step)^[n] (some c) = some c' →
+      (flip bind (seqM M1 M2).toFin.step)^[n] (some (embCfg2 v1 o c)) = some (embCfg2 v1 o c') := by
+  intro n
+  induction n with
+  | zero =>
+    intro c c' h
+    simp only [Function.iterate_zero, id_eq] at h ⊢
+    have := Option.some.inj h
+    subst this
+    rfl
+  | succ n ih =>
+    intro c c' h
+    rw [Function.iterate_succ_apply] at h ⊢
+    cases hl : c.l with
+    | none =>
+      have : M2.toFin.step c = none := by
+        obtain ⟨cl, cv, cs⟩ := c; simp only at hl; subst hl; rfl
+      have h2 : (flip bind M2.toFin.step) (some c) = none := this
+      rw [h2] at h
+      have hfix : ∀ k, (flip bind M2.toFin.step)^[k] (none : Option _) = none :=
+        fun k => Function.iterate_fixed rfl k
+      rw [hfix] at h
+      cases h
+    | some l =>
+      have h1 : M2.toFin.step c = some (stepAux (M2.m l) c.var c.stk) := by
+        obtain ⟨cl, cv, cs⟩ := c; simp only at hl; subst hl; rfl
+      have h2 : (flip bind M2.toFin.step) (some c) = some (stepAux (M2.m l) c.var c.stk) := h1
+      rw [h2] at h
+      have h3 : (flip bind (seqM M1 M2).toFin.step) (some (embCfg2 v1 o c)) =
+          some (embCfg2 v1 o (stepAux (M2.m l) c.var c.stk)) := seqM_step_phase2 M1 M2 v1 o c l hl
+      rw [h3]
+      exact ih _ _ h
 end
 
+
+/-! ## Assembly: initial and final configurations -/
+
+theorem btm_init_stk (M : BTM) (l : List Bool) (k : M.K) :
+    (initList M.toFin l).stk k = if k = M.k0 then l else [] := by
+  by_cases h : k = M.k0
+  · subst h; simp [initList, BTM.toFin]
+  · simp [initList, BTM.toFin, h]
+
+theorem btm_halt_stk (M : BTM) (l : List Bool) (k : M.K) :
+    (haltList M.toFin l).stk k = if k = M.k1 then l else [] := by
+  by_cases h : k = M.k1
+  · subst h; simp [haltList, BTM.toFin]
+  · simp [haltList, BTM.toFin, h]
+
+section Assembly
+variable (M1 M2 : BTM)
+
+/-- Extensionality for TM2 configurations. -/
+theorem cfg_ext {K Λ σ : Type} {Γ : K → Type} (A B : Cfg Γ Λ σ) (h1 : A.l = B.l)
+    (h2 : A.var = B.var) (h3 : ∀ k, A.stk k = B.stk k) : A = B := by
+  obtain ⟨a1, a2, a3⟩ := A
+  obtain ⟨b1, b2, b3⟩ := B
+  simp only at h1 h2 h3
+  subst h1 h2
+  congr
+  funext k
+  exact h3 k
+
+/-- Step A: the composite's initial configuration is M1's initial configuration, embedded. -/
+theorem embCfg_init (l : List Bool) :
+    embCfg M2.init none (initList M1.toFin l) = initList (seqM M1 M2).toFin l := by
+  apply cfg_ext
+  · rfl
+  · rfl
+  · intro k
+    refine Eq.trans ?_ (btm_init_stk (seqM M1 M2) l k).symm
+    rcases k with k | k | k
+    · show (initList M1.toFin l).stk k = _
+      rw [btm_init_stk M1 l k]; simp [seqM]
+    · simp [embCfg, embStk, seqM]
+    · simp [embCfg, embStk, seqM]
+
+/-- Step E: after the transfer, the composite is in M2's embedded initial configuration. -/
+theorem embCfg2_init (l' : List Bool) :
+    embCfg2 (K1 := M1.K) (Λ1 := M1.Λ) M1.init none (initList M2.toFin l') =
+      ⟨some (Sum.inr (Sum.inl M2.main)), (M1.init, M2.init, none),
+        fun k : SK M1.K M2.K => if k = Sum.inr (Sum.inl M2.k0) then l' else []⟩ := by
+  apply cfg_ext
+  · rfl
+  · rfl
+  · intro k
+    rcases k with k | k | k
+    · simp [embCfg2, embStk2]
+    · show embStk2 (K1 := M1.K) (initList M2.toFin l').stk (Sum.inr (Sum.inl k)) = _
+      simp only [embStk2]; rw [btm_init_stk M2 l' k]; simp
+    · simp [embCfg2, embStk2]
+
+/-- Step F: M2's embedded halted configuration is the composite's halted configuration. -/
+theorem embCfg2_halt (l'' : List Bool) :
+    embCfg2 (K1 := M1.K) (Λ1 := M1.Λ) M1.init none (haltList M2.toFin l'') = haltList (seqM M1 M2).toFin l'' := by
+  apply cfg_ext
+  · rfl
+  · rfl
+  · intro k
+    refine Eq.trans ?_ (btm_halt_stk (seqM M1 M2) l'' k).symm
+    rcases k with k | k | k
+    · simp [embCfg2, embStk2, seqM]
+    · show embStk2 (K1 := M1.K) (haltList M2.toFin l'').stk (Sum.inr (Sum.inl k)) = _
+      simp only [embStk2]; rw [btm_halt_stk M2 l'' k]; simp [seqM]
+    · simp [embCfg2, embStk2, seqM]
+end Assembly
+
+section Main
+variable (M1 M2 : BTM)
+
+/-- If M1 outputs `l'` on `l` in `t1` steps and M2 outputs `l''` on `l'` in `t2` steps, the composite
+outputs `l''` on `l` in at most `t1 + (2|l'| + 2) + t2` steps. (A `def`: the output proof is data.) -/
+def seqM_outputs (l l' l'' : List Bool) (t1 t2 : ℕ)
+    (h1 : TM2OutputsInTime M1.toFin l (some l') t1)
+    (h2 : TM2OutputsInTime M2.toFin l' (some l'') t2) :
+    TM2OutputsInTime (seqM M1 M2).toFin l (some l'') (t1 + (2 * l'.length + 2) + t2) := by
+  let F := flip bind (seqM M1 M2).toFin.step
+  have h1' : StateTransition.EvalsToInTime M1.toFin.step (initList M1.toFin l)
+      (some (haltList M1.toFin l')) t1 := h1
+  have h2' : StateTransition.EvalsToInTime M2.toFin.step (initList M2.toFin l')
+      (some (haltList M2.toFin l'')) t2 := h2
+  have e1 : (flip bind M1.toFin.step)^[h1'.steps] (some (initList M1.toFin l)) =
+      some (haltList M1.toFin l') := h1'.evals_in_steps
+  have e2 : (flip bind M2.toFin.step)^[h2'.steps] (some (initList M2.toFin l')) =
+      some (haltList M2.toFin l'') := h2'.evals_in_steps
+  have p1 := seqM_run_phase1 M1 M2 M2.init none h1'.steps _ _ e1
+  rw [embCfg_init] at p1
+  have hS : (embStk (K2 := M2.K) (haltList M1.toFin l').stk) (Sum.inl M1.k1) = l' := by
+    simp [embStk, btm_halt_stk]
+  have p2 := xfer0_run M1 M2 M1.init M2.init l' none _ hS
+  have hS2 : (Function.update (Function.update (embStk (K2 := M2.K) (haltList M1.toFin l').stk)
+        (Sum.inl M1.k1) []) (tmpIdx M1 M2)
+        (l'.reverse ++ (embStk (K2 := M2.K) (haltList M1.toFin l').stk) (tmpIdx M1 M2)) : XS M1 M2)
+        (tmpIdx M1 M2) = l'.reverse := by
+    simp [Function.update_apply, embStk, tmpIdx]
+  have p3 := xfer1_run M1 M2 M1.init M2.init l'.reverse none _ hS2
+  have p4 := seqM_run_phase2 M1 M2 M1.init none h2'.steps _ _ e2
+  rw [embCfg2_halt] at p4
+  rw [List.length_reverse] at p3
+  refine ⟨⟨h2'.steps + ((l'.length + 1) + ((l'.length + 1) + h1'.steps)), ?_⟩, ?_⟩
+  · have hC3 : (⟨some (Sum.inr (Sum.inl M2.main)), (M1.init, M2.init, none),
+        Function.update (Function.update (Function.update (Function.update
+          (embStk (K2 := M2.K) (haltList M1.toFin l').stk) (Sum.inl M1.k1) []) (tmpIdx M1 M2)
+          (l'.reverse ++ (embStk (K2 := M2.K) (haltList M1.toFin l').stk) (tmpIdx M1 M2)))
+          (tmpIdx M1 M2) []) (Sum.inr (Sum.inl M2.k0))
+          (l'.reverse.reverse ++ (Function.update (Function.update
+            (embStk (K2 := M2.K) (haltList M1.toFin l').stk) (Sum.inl M1.k1) []) (tmpIdx M1 M2)
+            (l'.reverse ++ (embStk (K2 := M2.K) (haltList M1.toFin l').stk) (tmpIdx M1 M2)))
+            (Sum.inr (Sum.inl M2.k0)))⟩ : Cfg (fun _ : SK M1.K M2.K => Bool) (SΛ M1.Λ M2.Λ) (Sσ M1.σ M2.σ)) =
+        embCfg2 (K1 := M1.K) (Λ1 := M1.Λ) M1.init none (initList M2.toFin l') := by
+      rw [embCfg2_init]
+      apply cfg_ext
+      · rfl
+      · rfl
+      · intro k
+        rcases k with k | k | k
+        · simp [Function.update_apply, embStk, btm_halt_stk, tmpIdx]
+          intro h h'; exact absurd h' h
+        · by_cases hk : k = M2.k0
+          · subst hk; simp [Function.update_apply, embStk, tmpIdx]
+          · simp [Function.update_apply, embStk, tmpIdx, hk]
+        · simp [Function.update_apply, embStk, tmpIdx]
+    show F^[h2'.steps + ((l'.length + 1) + ((l'.length + 1) + h1'.steps))] (some (initList (seqM M1 M2).toFin l)) =
+      some (haltList (seqM M1 M2).toFin l'')
+    rw [Function.iterate_add_apply F h2'.steps _ _, Function.iterate_add_apply F (l'.length + 1) _ _,
+      Function.iterate_add_apply F (l'.length + 1) h1'.steps _]
+    have p1' : F^[h1'.steps] (some (initList (seqM M1 M2).toFin l)) =
+        some (⟨some (Sum.inr (Sum.inr 0)), (M1.init, M2.init, none),
+          embStk (K2 := M2.K) (haltList M1.toFin l').stk⟩ :
+          Cfg (fun _ : SK M1.K M2.K => Bool) (SΛ M1.Λ M2.Λ) (Sσ M1.σ M2.σ)) := p1
+    rw [p1']
+    refine Eq.trans (congrArg (fun x => F^[h2'.steps] (F^[l'.length + 1] x)) p2) ?_
+    refine Eq.trans (congrArg (fun x => F^[h2'.steps] x) p3) ?_
+    refine Eq.trans (congrArg (fun x => F^[h2'.steps] (some x)) hC3) ?_
+    exact p4
+  · have := h1'.steps_le_m; have := h2'.steps_le_m; simp only [List.length_reverse] at *; omega
+end Main
