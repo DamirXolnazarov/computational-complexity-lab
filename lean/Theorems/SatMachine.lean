@@ -444,3 +444,257 @@ theorem AsgEq_restore {w T W : List Bool} (hA : AsgEq w T W) : AsgEq w [] (T.rev
   intro i; simpa using hA i
 
 def vM_restoreD := loop_move vM 10 11 3 4 vreg vset (by decide) vset_vset vset_vreg rfl
+
+/-! ## P5a: end-of-input cases -/
+
+theorem scan_nil_eq (w : List Bool) (idx : ℕ) (sat : Bool) : scan w idx sat [] = ((idx == 0) && !sat) := by
+  rw [scan]
+
+theorem scan_one_eq (w : List Bool) (idx : ℕ) (sat b : Bool) : scan w idx sat [b] = false := by
+  rw [scan]
+
+theorem v_scan_nil (w T W : List Bool) (sat : Bool) (v : VS) (S : VStk)
+    (h0 : S 0 = []) (h1 : S 1 = []) (h2 : S 2 = []) (h3 : S 3 = T) (h4 : S 4 = W) (h5 : S 5 = [])
+    (hv : v.2.2 = sat) :
+    ∃ k, k ≤ T.length + W.length + 8 ∧
+      VF^[k] (some ⟨some 4, v, S⟩) = some ⟨none, (none, none, false), fin (scan w T.length sat [])⟩ := by
+  have step1 := v4_nil v S h2
+  set S1 : VStk := Function.update S 2 [] with hS1
+  have s1_0 : S1 0 = [] := by simp [hS1, Function.update_of_ne, h0]
+  have s1_1 : S1 1 = [] := by simp [hS1, Function.update_of_ne, h1]
+  have s1_2 : S1 2 = [] := by simp [hS1]
+  have s1_3 : S1 3 = T := by simp [hS1, Function.update_of_ne, h3]
+  have s1_4 : S1 4 = W := by simp [hS1, Function.update_of_ne, h4]
+  have s1_5 : S1 5 = [] := by simp [hS1, Function.update_of_ne, h5]
+  have step2 := v12_step ((none : Option Bool), (none : Option Bool), v.2.2) S1
+  by_cases hc : T = [] ∧ sat = false
+  · obtain ⟨hT, hsat⟩ := hc
+    subst hT; subst hsat
+    have hlab : (if (S1 3).head?.isNone && !((none : Option Bool), (none : Option Bool), v.2.2).2.2 then (17 : Fin 19) else 13) = 17 := by
+      simp [s1_3, hv]
+    rw [hlab] at step2
+    have acc := v_accept ((S1 3).head?, (none : Option Bool), v.2.2) S1 s1_0 s1_1 s1_2 s1_3 s1_5
+    have hs : scan w ([] : List Bool).length false [] = true := by simp [scan_nil_eq]
+    rw [hs]
+    exact ⟨(1 + ((S1 4).length + 1)) + 1 + 1, by simp [s1_4]; omega,
+      v_trans (v_one step1) (v_trans (v_one step2) acc)⟩
+  · have hlab : (if (S1 3).head?.isNone && !((none : Option Bool), (none : Option Bool), v.2.2).2.2 then (17 : Fin 19) else 13) = 13 := by
+      simp only [s1_3, hv]
+      by_cases hT : T = []
+      · subst hT
+        have : sat = true := by
+          by_contra hne; exact hc ⟨rfl, by simpa using hne⟩
+        simp [this]
+      · cases T <;> simp_all
+    rw [hlab] at step2
+    have rej := v_reject ((S1 3).head?, (none : Option Bool), v.2.2) S1 s1_0 s1_1 s1_5
+    have hs : scan w T.length sat [] = false := by
+      rw [scan_nil_eq]
+      by_cases hT : T = []
+      · subst hT
+        have : sat = true := by
+          by_contra hne; exact hc ⟨rfl, by simpa using hne⟩
+        simp [this]
+      · have : T.length ≠ 0 := by intro h; exact hT (List.length_eq_zero_iff.mp h)
+        simp [this]
+    rw [hs]
+    exact ⟨(1 + (((S1 3).length + 1) + (((S1 4).length + 1) + ((S1 2).length + 1)))) + 1 + 1,
+      by simp [s1_3, s1_4, s1_2]; omega,
+      v_trans (v_one step1) (v_trans (v_one step2) rej)⟩
+
+theorem v_scan_one (w T W : List Bool) (sat : Bool) (v : VS) (S : VStk) (b : Bool)
+    (h0 : S 0 = []) (h1 : S 1 = []) (h2 : S 2 = [b]) (h3 : S 3 = T) (h4 : S 4 = W) (h5 : S 5 = []) :
+    ∃ k, k ≤ T.length + W.length + 8 ∧
+      VF^[k] (some ⟨some 4, v, S⟩) = some ⟨none, (none, none, false), fin (scan w T.length sat [b])⟩ := by
+  have step1 := v4_one v S b h2
+  set S1 : VStk := Function.update S 2 [] with hS1
+  have s1_0 : S1 0 = [] := by simp [hS1, Function.update_of_ne, h0]
+  have s1_1 : S1 1 = [] := by simp [hS1, Function.update_of_ne, h1]
+  have s1_2 : S1 2 = [] := by simp [hS1]
+  have s1_3 : S1 3 = T := by simp [hS1, Function.update_of_ne, h3]
+  have s1_4 : S1 4 = W := by simp [hS1, Function.update_of_ne, h4]
+  have s1_5 : S1 5 = [] := by simp [hS1, Function.update_of_ne, h5]
+  have rej := v_reject (some b, (none : Option Bool), v.2.2) S1 s1_0 s1_1 s1_5
+  rw [scan_one_eq]
+  exact ⟨(1 + (((S1 3).length + 1) + (((S1 4).length + 1) + ((S1 2).length + 1)))) + 1,
+    by simp [s1_3, s1_4, s1_2]; omega, v_trans (v_one step1) rej⟩
+
+/-- Size bound used by the scan induction. -/
+def SB (l s : ℕ) : ℕ := (l + 1) * (s + l + 8)
+
+/-! ## P5b: scan equations per token and size inequalities -/
+
+theorem scan_A (w : List Bool) (idx : ℕ) (sat : Bool) (r : List Bool) :
+    scan w idx sat (false :: false :: r) = scan w (idx + 1) sat r := by rw [scan]
+theorem scan_B (w : List Bool) (idx : ℕ) (sat : Bool) (r : List Bool) :
+    scan w idx sat (false :: true :: r) = scan w 0 (sat || w.getD idx false) r := by rw [scan]
+theorem scan_C (w : List Bool) (idx : ℕ) (sat : Bool) (r : List Bool) :
+    scan w idx sat (true :: false :: r) = scan w 0 (sat || !(w.getD idx false)) r := by rw [scan]
+theorem scan_D (w : List Bool) (idx : ℕ) (sat : Bool) (r : List Bool) :
+    scan w idx sat (true :: true :: r) = (if sat then scan w 0 false r else false) := by rw [scan]
+
+theorem SB_A (r s : ℕ) : SB r (s + 1) + 2 ≤ SB (r + 2) s := by
+  unfold SB; nlinarith [Nat.zero_le r, Nat.zero_le s]
+theorem SB_mono (r s : ℕ) : SB r s ≤ SB r (s + 1) := by
+  unfold SB; nlinarith [Nat.zero_le r, Nat.zero_le s]
+theorem SB_lit (r s t : ℕ) (ht : t ≤ s) : SB r s + t + 4 ≤ SB (r + 2) s := by
+  unfold SB; nlinarith [Nat.zero_le r, Nat.zero_le s, Nat.zero_le t]
+theorem SB_rej (r s t : ℕ) (ht : t ≤ s) : t + s + r + 9 ≤ SB (r + 2) s := by
+  unfold SB; nlinarith [Nat.zero_le r, Nat.zero_le s, Nat.zero_le t]
+
+theorem upd2_facts (S : VStk) (r T W : List Bool) (h0 : S 0 = []) (h1 : S 1 = []) (h3 : S 3 = T)
+    (h4 : S 4 = W) (h5 : S 5 = []) :
+    (Function.update S 2 r) 0 = [] ∧ (Function.update S 2 r) 1 = [] ∧ (Function.update S 2 r) 2 = r ∧
+    (Function.update S 2 r) 3 = T ∧ (Function.update S 2 r) 4 = W ∧ (Function.update S 2 r) 5 = [] := by
+  simp [Function.update_of_ne, h0, h1, h3, h4, h5]
+
+theorem v_scan (w : List Bool) : ∀ (n : ℕ) (xs T W : List Bool) (sat : Bool) (v : VS) (S : VStk),
+    xs.length = n → S 0 = [] → S 1 = [] → S 2 = xs → S 3 = T → S 4 = W → S 5 = [] → v.2.2 = sat →
+    AsgEq w T W →
+    ∃ k, k ≤ SB xs.length (T.length + W.length) ∧
+      VF^[k] (some ⟨some 4, v, S⟩) = some ⟨none, (none, none, false), fin (scan w T.length sat xs)⟩ := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro xs T W sat v S hn h0 h1 h2 h3 h4 h5 hv hA
+    match xs, hn, h2 with
+    | [], hn, h2 =>
+      obtain ⟨k, hk, hrun⟩ := v_scan_nil w T W sat v S h0 h1 h2 h3 h4 h5 hv
+      exact ⟨k, by simp [SB]; omega, hrun⟩
+    | [b], hn, h2 =>
+      obtain ⟨k, hk, hrun⟩ := v_scan_one w T W sat v S b h0 h1 h2 h3 h4 h5
+      exact ⟨k, by simp [SB] at hk ⊢; nlinarith, hrun⟩
+    | b1 :: b2 :: r, hn, h2 =>
+      have hlt : r.length < n := by simp at hn; omega
+      have hlen : (b1 :: b2 :: r).length = r.length + 2 := by simp
+      cases b1 <;> cases b2
+      · -- A: tick
+        have step1 := v4_pair v S false false r h2
+        obtain ⟨s1_0, s1_1, s1_2, s1_3, s1_4, s1_5⟩ := upd2_facts S r T W h0 h1 h3 h4 h5
+        have e : scan w T.length sat (false :: false :: r) = scan w (T.length + 1) sat r := scan_A w _ _ _
+        rw [e, hlen]
+        cases W with
+        | nil =>
+          have step2 := v5_nil (some false, some false, v.2.2) (Function.update S 2 r) s1_4
+          obtain ⟨k', hk', hrun'⟩ := ih r.length hlt r (false :: T) [] sat (none, some false, v.2.2)
+            (Function.update (Function.update (Function.update S 2 r) 4 []) 3 (false :: Function.update S 2 r 3))
+            rfl (by simp [Function.update_of_ne, h0]) (by simp [Function.update_of_ne, h1])
+            (by simp [Function.update_of_ne, s1_2]) (by simp [h3]) (by simp [Function.update_of_ne])
+            (by simp [Function.update_of_ne, h5]) hv (AsgEq_tick_nil hA)
+          have hk'' : k' ≤ SB r.length (T.length + ([] : List Bool).length + 1) := by simpa using hk'
+          have hb := SB_A r.length (T.length + ([] : List Bool).length)
+          refine ⟨(k' + 1) + 1, by omega, ?_⟩
+          exact v_trans (v_one step1) (v_trans (v_one step2) hrun')
+        | cons h t =>
+          have step2 := v5_cons (some false, some false, v.2.2) (Function.update S 2 r) h t s1_4
+          obtain ⟨k', hk', hrun'⟩ := ih r.length hlt r (h :: T) t sat (some h, some false, v.2.2)
+            (Function.update (Function.update (Function.update S 2 r) 4 t) 3 (h :: Function.update S 2 r 3))
+            rfl (by simp [Function.update_of_ne, h0]) (by simp [Function.update_of_ne, h1])
+            (by simp [Function.update_of_ne, s1_2]) (by simp [h3]) (by simp [Function.update_of_ne])
+            (by simp [Function.update_of_ne, h5]) hv (AsgEq_tick_cons h hA)
+          have e2 : (h :: T).length + t.length = T.length + (h :: t).length := by simp; omega
+          rw [e2] at hk'
+          have hb := SB_A r.length (T.length + (h :: t).length)
+          have hm := SB_mono r.length (T.length + (h :: t).length)
+          refine ⟨(k' + 1) + 1, by omega, ?_⟩
+          exact v_trans (v_one step1) (v_trans (v_one step2) hrun')
+      · -- B: positive literal
+        have step1 := v4_pair v S false true r h2
+        obtain ⟨s1_0, s1_1, s1_2, s1_3, s1_4, s1_5⟩ := upd2_facts S r T W h0 h1 h3 h4 h5
+        have step2 := v6_step (some false, some true, v.2.2) (Function.update S 2 r)
+        obtain ⟨S2, f3, f4, f5, run2⟩ := vM_restoreA ((Function.update S 2 r) 3)
+          (((Function.update S 2 r) 4).head?, some true,
+            v.2.2 || (((Function.update S 2 r) 4).head?).getD false) (Function.update S 2 r) rfl
+        have t0 : S2 0 = [] := by rw [f5 0 (by decide) (by decide)]; exact s1_0
+        have t1 : S2 1 = [] := by rw [f5 1 (by decide) (by decide)]; exact s1_1
+        have t2 : S2 2 = r := by rw [f5 2 (by decide) (by decide)]; exact s1_2
+        have t5 : S2 5 = [] := by rw [f5 5 (by decide) (by decide)]; exact s1_5
+        have t4 : S2 4 = T.reverse ++ W := by rw [f4, s1_3, s1_4]
+        have hval : ((Function.update S 2 r) 4).head?.getD false = w.getD T.length false := by
+          rw [s1_4]; exact AsgEq_head hA
+        have hvs : (vset (((Function.update S 2 r) 4).head?, some true,
+            v.2.2 || (((Function.update S 2 r) 4).head?).getD false) none).2.2 =
+            (sat || w.getD T.length false) := by
+          show (v.2.2 || ((Function.update S 2 r) 4).head?.getD false) = (sat || w.getD T.length false)
+          rw [hv, hval]
+        obtain ⟨k', hk', hrun'⟩ := ih r.length hlt r [] (T.reverse ++ W) (sat || w.getD T.length false)
+          (vset (((Function.update S 2 r) 4).head?, some true,
+            v.2.2 || (((Function.update S 2 r) 4).head?).getD false) none)
+          S2 rfl t0 t1 t2 f3 t4 t5 hvs (AsgEq_restore hA)
+        have e : scan w T.length sat (false :: true :: r) = scan w 0 (sat || w.getD T.length false) r :=
+          scan_B w _ _ _
+        have hk'' : k' ≤ SB r.length (T.length + W.length) := by simpa using hk'
+        have hb := SB_lit r.length (T.length + W.length) T.length (by omega)
+        rw [e, hlen]
+        refine ⟨((k' + ((Function.update S 2 r 3).length + 1)) + 1) + 1, ?_,
+          v_trans (v_one step1) (v_trans (v_one step2) (v_trans run2 hrun'))⟩
+        rw [s1_3]; omega
+      · -- C: negative literal
+        have step1 := v4_pair v S true false r h2
+        obtain ⟨s1_0, s1_1, s1_2, s1_3, s1_4, s1_5⟩ := upd2_facts S r T W h0 h1 h3 h4 h5
+        have step2 := v7_step (some true, some false, v.2.2) (Function.update S 2 r)
+        obtain ⟨S2, f3, f4, f5, run2⟩ := vM_restoreA ((Function.update S 2 r) 3)
+          (((Function.update S 2 r) 4).head?, some false,
+            v.2.2 || !(((Function.update S 2 r) 4).head?).getD false) (Function.update S 2 r) rfl
+        have t0 : S2 0 = [] := by rw [f5 0 (by decide) (by decide)]; exact s1_0
+        have t1 : S2 1 = [] := by rw [f5 1 (by decide) (by decide)]; exact s1_1
+        have t2 : S2 2 = r := by rw [f5 2 (by decide) (by decide)]; exact s1_2
+        have t5 : S2 5 = [] := by rw [f5 5 (by decide) (by decide)]; exact s1_5
+        have t4 : S2 4 = T.reverse ++ W := by rw [f4, s1_3, s1_4]
+        have hval : ((Function.update S 2 r) 4).head?.getD false = w.getD T.length false := by
+          rw [s1_4]; exact AsgEq_head hA
+        have hvs : (vset (((Function.update S 2 r) 4).head?, some false,
+            v.2.2 || !(((Function.update S 2 r) 4).head?).getD false) none).2.2 =
+            (sat || !(w.getD T.length false)) := by
+          show (v.2.2 || !(((Function.update S 2 r) 4).head?.getD false)) = (sat || !(w.getD T.length false))
+          rw [hv, hval]
+        obtain ⟨k', hk', hrun'⟩ := ih r.length hlt r [] (T.reverse ++ W) (sat || !(w.getD T.length false))
+          (vset (((Function.update S 2 r) 4).head?, some false,
+            v.2.2 || !(((Function.update S 2 r) 4).head?).getD false) none)
+          S2 rfl t0 t1 t2 f3 t4 t5 hvs (AsgEq_restore hA)
+        have e : scan w T.length sat (true :: false :: r) = scan w 0 (sat || !(w.getD T.length false)) r :=
+          scan_C w _ _ _
+        have hk'' : k' ≤ SB r.length (T.length + W.length) := by simpa using hk'
+        have hb := SB_lit r.length (T.length + W.length) T.length (by omega)
+        rw [e, hlen]
+        refine ⟨((k' + ((Function.update S 2 r 3).length + 1)) + 1) + 1, ?_,
+          v_trans (v_one step1) (v_trans (v_one step2) (v_trans run2 hrun'))⟩
+        rw [s1_3]; omega
+      · -- D: end of clause
+        have step1 := v4_pair v S true true r h2
+        obtain ⟨s1_0, s1_1, s1_2, s1_3, s1_4, s1_5⟩ := upd2_facts S r T W h0 h1 h3 h4 h5
+        have step2 := v8_step (some true, some true, v.2.2) (Function.update S 2 r)
+        obtain ⟨S2, f3, f4, f5, run2⟩ := vM_restoreD ((Function.update S 2 r) 3)
+          (some true, some true, v.2.2) (Function.update S 2 r) rfl
+        have t0 : S2 0 = [] := by rw [f5 0 (by decide) (by decide)]; exact s1_0
+        have t1 : S2 1 = [] := by rw [f5 1 (by decide) (by decide)]; exact s1_1
+        have t2 : S2 2 = r := by rw [f5 2 (by decide) (by decide)]; exact s1_2
+        have t5 : S2 5 = [] := by rw [f5 5 (by decide) (by decide)]; exact s1_5
+        have t4 : S2 4 = T.reverse ++ W := by rw [f4, s1_3, s1_4]
+        rw [scan_D, hlen]
+        by_cases hs : sat = true
+        · subst hs
+          have hv11 : (vset (some true, some true, v.2.2) none).2.2 = true := by simp [vset, hv]
+          have step3 := v11_sat (vset (some true, some true, v.2.2) none) S2 hv11
+          obtain ⟨k', hk', hrun'⟩ := ih r.length hlt r [] (T.reverse ++ W) false
+            ((vset (some true, some true, v.2.2) none).1, (vset (some true, some true, v.2.2) none).2.1, false)
+            S2 rfl t0 t1 t2 f3 t4 t5 rfl (AsgEq_restore hA)
+          have hk'' : k' ≤ SB r.length (T.length + W.length) := by simpa using hk'
+          have hb := SB_lit r.length (T.length + W.length) T.length (by omega)
+          simp only [if_true]
+          refine ⟨(((k' + 1) + ((Function.update S 2 r 3).length + 1)) + 1) + 1, ?_,
+            v_trans (v_one step1) (v_trans (v_one step2) (v_trans run2 (v_trans (v_one step3) hrun')))⟩
+          rw [s1_3]; omega
+        · have hsf : sat = false := by simpa using hs
+          subst hsf
+          have hv11 : (vset (some true, some true, v.2.2) none).2.2 = false := by simp [vset, hv]
+          have step3 := v11_unsat (vset (some true, some true, v.2.2) none) S2 hv11
+          have rej := v_reject (vset (some true, some true, v.2.2) none) S2 t0 t1 t5
+          simp only [Bool.false_eq_true, if_false]
+          refine ⟨((1 + (((S2 3).length + 1) + (((S2 4).length + 1) + ((S2 2).length + 1)))) + 1 +
+              ((Function.update S 2 r 3).length + 1)) + 1 + 1, ?_,
+            v_trans (v_one step1) (v_trans (v_one step2) (v_trans run2 (v_trans (v_one step3) rej)))⟩
+          have hb := SB_rej r.length (T.length + W.length) T.length (by omega)
+          rw [s1_3, f3, t4, t2]
+          simp only [List.length_nil, List.length_append, List.length_reverse]
+          omega
