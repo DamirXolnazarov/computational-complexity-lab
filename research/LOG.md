@@ -145,3 +145,13 @@ Findings in research/literature/frontier-map-2026-12-24.md. Conclusion: no appro
 - Building blocks proved this session: seqM_outputs (composition with exact step count), decM_outputs (decoder), dec_pairEnc, poly_eval_mono, TM2OutputsInTime.weaken.
 - CAVEATS (honest): (1) model = bit-stack TM2 machines; equivalence with arbitrary-alphabet / multitape TMs not proved. (2) `InPB`/`InNPB` are our definitions; faithfulness to the textbook classes is by inspection, not by a theorem. (3) P ⊆ NP is the easy, universally believed inclusion; this is a verified foundation, not progress on NP ⊆ P.
 - Next: closure of InPB under composition (needs output-length ≤ poly(time) lemma) → Karp reductions; SAT ∈ NP (needs a CNF-verifier machine).
+
+## 2026-12-25 — PROVED (Lean): output-length bound, closure of P-functions under composition, Karp reductions, "NPC ∈ P ⇔ P=NP"
+Files: lean/Theorems/OutputBound.lean, lean/Theorems/Karp.lean. No sorry; axioms: propext, Classical.choice, Quot.sound.
+- `BTM_output_length`: a bit-stack machine run in t steps outputs at most |input| + C·t symbols, C = max number of push nodes over its labels (via `stepAux_totalSize`, `BTM_iter_totalSize`).
+- `FPB_comp`: polynomial-time computable functions (bit-stack TM2) are closed under composition; polynomial = pf + 2·(X + C·pf) + 2 + pg∘(X + C·pf).
+- `Karp_trans`: Karp reductions compose. `InPB_of_Karp`: if A ≤ₚ B and B ∈ P then A ∈ P.
+- Definitions: `NPHardB`, `NPCompleteB`, `PeqNPB` (every NP language is in P — NOT asserted).
+- `PeqNPB_of_NPHard_in_P` and `NPCompleteB_in_P_iff`: for an NP-complete language L, L ∈ P ⇔ P = NP. [machine-checked, standard theorem]
+- Not proved: any concrete language is NP-complete (SAT is not yet shown in NP at machine level, and Cook–Levin is far off). `Karp_refl` omitted (needs an identity-copy machine).
+- Honest scope: this is the standard formal foundation of NP-completeness theory. It does not say anything about whether P = NP.
