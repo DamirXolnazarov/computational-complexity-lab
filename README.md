@@ -60,7 +60,7 @@ Kissat is optional (`brew install kissat`) and only used in one test.
 conjectures, failed approaches · `docs/` foundations notes and design docs · `tests/`
 
 ## Audit documents (2026-12-25)
-`docs/THEOREM_AUDIT.md` (every Lean theorem, axioms, caveats) · `docs/EXPERIMENTS_AUDIT.md` (reproduction + independent checkers) · `docs/LITERATURE_VERIFIED.md` (what was read in primary sources, what was not) · `docs/REPORT.md`.
+`docs/THEOREM_AUDIT.md` (every Lean theorem, axioms, caveats) · `docs/EXPERIMENTS_AUDIT.md` (reproduction + independent checkers) · `docs/LITERATURE_VERIFIED.md` (what was read in primary sources, what was not) · `docs/READINESS_ASSESSMENT.md` (verdict and next steps) · `docs/SAT_NP_DEPENDENCY_MAP.md` · `docs/REPORT.md` (older, partly superseded).
 
 ## Honesty policy
 Claims are tagged by how they were checked (machine-checked / exact computation / replication of a

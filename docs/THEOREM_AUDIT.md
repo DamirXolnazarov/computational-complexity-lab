@@ -1,6 +1,6 @@
 # Theorem audit (Task 2) — generated from the Lean compiler on 2026-12-25
 Method: `#print axioms` / `#check` run in a file importing every `Theorems.*` module (lean/ + Mathlib at tag v4.37.1,
-Lean 4.37.1). 37 theorems/defs checked: **0 use `sorryAx`**; 29 depend on exactly {propext, Classical.choice, Quot.sound},
+Lean 4.37.1). 46 theorems/defs checked (refreshed after SAT ∈ NP): **0 use `sorryAx`**; 38 depend on exactly {propext, Classical.choice, Quot.sound},
 4 on {propext, Quot.sound}, 4 on {propext}. No `axiom`, `sorry`, `admit`, `native_decide` or `unsafe` anywhere in
 `lean/Theorems`, `lean/Experiments`, `lean/Basic` (grep verified). `lake build Theorems` succeeds (18.4k jobs).
 "Compiles" means the kernel accepted the proof; it does not mean the *statement* is the one we intended. Faithfulness of
