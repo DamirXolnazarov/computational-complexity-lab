@@ -22,6 +22,8 @@ definitions is argued in the "model caveat" column.
 | Karp | `FPB_comp`, `Karp_trans`, `InPB_of_Karp`, `PeqNPB_of_NPHard_in_P`, **`NPCompleteB_in_P_iff`** | poly-time functions compose; Karp composes; P closed under Karp; for NP-complete L: `InPB L ↔ PeqNPB` | standard | `NPCompleteB` is vacuous until a concrete NP-complete language is exhibited (none yet) |
 | SatEnc | `chk_encBits`, **`encBits_mem_SATB_iff`**, `SATB_iff_chkPair`, `chkPair_pairEnc` | bit-level scanner agrees with `verify`; `encBits φ ∈ SATB ↔ Satisfiable φ` | standard content, our encoding | `SATB` is a language of bit strings; strings that are not encodings are not members |
 | NonVacuity | `InPB_empty` | the empty language is in `InPB`, witnessed by a concrete machine | trivial | shows `InPB` is satisfiable, not a vacuous definition |
-| SatMachine | (definitions only: `vM`, `vreg`, `vset`; `def`-instantiations of `loop_move`) | machine defined; **no correctness theorem** | — | **SAT ∈ NP is NOT proved** |
+| SatMachine | `v_decode`, `v_prepare`, `v_scan`, `v_reject`, `v_accept`, `decWAux_length_le`, step lemmas | the 6-stack machine `vM` decodes its input, scans tokens with the padding trick, and halts with output `[chk (dec z) (decWAux z)]`; scan time ≤ (l+1)(s+l+8) | our construction | bit-stack TM2 |
+| SatInNP | `vM_outputs_ex`, `vM_outputs`, `InPB_chkPair`, **`SATB_in_NPB`** | `vM` outputs `[chkPair z]` in ≤ 2n²+14n+12 steps; **`InNPB SATB`** | standard statement (SAT ∈ NP), our proof | `SATB` = strings accepted by the scanner: it also accepts some malformed strings (dangling ticks before a clause end); on well-formed encodings it equals satisfiability (`encBits_mem_SATB_iff`) |
 
 New results: **none**. Every theorem is standard mathematics or a standard technique formalized here.
+(Audit re-run after SAT ∈ NP: library builds, 0 sorry; `SATB_in_NPB`, `InPB_chkPair`, `vM_outputs_ex`, `v_scan`, `v_prepare` depend only on propext, Classical.choice, Quot.sound.)

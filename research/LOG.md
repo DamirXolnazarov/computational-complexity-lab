@@ -168,3 +168,8 @@ Files: lean/Theorems/OutputBound.lean, lean/Theorems/Karp.lean. No sorry; axioms
 - `decWAux`, `chkPair`, `SATB_iff_chkPair`: SATB in verifier form. So `SAT ∈ NP` reduces to ONE machine: z ↦ chk (dec z) (decWAux z), polynomial time (InPB of {z | chkPair z = true}).
 - Axioms: propext, Classical.choice, Quot.sound only. Moved from WIP into the library; README updated.
 - Remaining for SAT ∈ NP: that machine (prepare phase: reorder z into w-first layout; scan phase with W/T stacks moving tick tokens; exact step accounting).
+
+## 2026-12-25 (night) — PROVED (Lean): SAT ∈ NP at machine level (Theorems/SatMachine.lean, SatInNP.lean; no sorry)
+- `vM` (6 stacks, 19 labels) decodes z = pairEnc x w, runs the padding-trick scan, outputs [chkPair z]. Proved: prepare phase (`v_prepare`, ≤ 4n+4 steps), scan invariant by strong induction (`v_scan`, time ≤ (l+1)(s+l+8)), cleanup chains (`v_reject`, `v_accept`), assembly `vM_outputs_ex` (≤ 2n²+14n+12 steps), `InPB_chkPair`, **`SATB_in_NPB : InNPB SATB`**. Axioms: propext, Classical.choice, Quot.sound only.
+- Caveat found while auditing the printed definition: `SATB` (strings accepted by the scanner) also accepts some malformed strings (dangling ticks before a clause end); equals satisfiability on well-formed encodings. Documented; not fixed.
+- Process notes: a stray `iterate_add_apply` ordering, `simp` normalising hypotheses so they could not be reused, and implicit-argument ambiguities cost most iterations; the generic `loop_move`/`loop_clear` lemmas and per-token step lemmas made the induction tractable.

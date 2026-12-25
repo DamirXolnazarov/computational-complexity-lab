@@ -23,16 +23,15 @@ restricted to machines whose stacks hold `Bool`), with polynomial time bounds in
 | `PsubNP` | **P ⊆ NP** at machine level (`PsubNP_B`) |
 | `OutputBound` | A machine's output length ≤ input length + C·(running time) |
 | `SatEnc` | Bit encoding of CNF formulas; scanner `chk`; **`encBits φ ∈ SATB ↔ Satisfiable φ`**; SAT in verifier form (`SATB_iff_chkPair`) |
+| `LoopLemmas`, `SatMachine`, `SatInNP` | Generic stack-loop lemmas; a 6-stack verifier machine for SAT proved correct with a polynomial step bound; **`SATB_in_NPB : InNPB SATB`** (SAT ∈ NP in our model; `SATB` also accepts some malformed strings, see `docs/SAT_NP_DEPENDENCY_MAP.md`) |
 | `Karp` | Polynomial-time functions compose; Karp reductions compose; P is closed under Karp reductions; **an NP-complete language is in P ⇔ P = NP** |
 
 Also: `lean/Experiments/ConstMachine.lean` (a first verified machine).
 
 ## What is NOT done
 - **P vs NP itself.** Nothing here bears on whether NP ⊆ P.
-- No concrete language is proved NP-complete. The mathematical half of SAT ∈ NP is done (`SatEnc`:
-  encoding, checker, and its correctness); what remains is a Turing-machine for the checker
-  `z ↦ chk (dec z) (decW z)` with a polynomial step bound (`docs/sat-in-np-plan.md`). Cook–Levin is
-  not attempted.
+- **SAT ∈ NP is proved** (`SATB_in_NPB`), but **no language is proved NP-hard or NP-complete**:
+  Cook–Levin is not attempted, so `NPCompleteB` is still empty of examples.
 - The model (bit-stack machines) is a standard but not the only convention. Equivalence with
   arbitrary-alphabet or multitape machines is not proved. `InPB`/`InNPB` are our own definitions;
   their faithfulness to the textbook classes is by inspection.
