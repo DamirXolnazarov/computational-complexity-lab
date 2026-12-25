@@ -56,8 +56,8 @@ Nothing here is, by itself, a research contribution at the level of a publishabl
 ## Candidate "Track B" questions (must pass a literature check before any novelty claim)
 | Option | Description | Prior art (from unread search snippets) | Fit |
 |---|---|---|---|
-| B1 | Lean formalization of **Shannon's counting lower bound** (almost all Boolean functions need ≥ 2^n/n-size circuits) in our circuit model | none found for Lean in snippets; Lean circuit-lower-bound papers exist (parity; inner product) — unread | small (~300–600 lines), checkable, useful as a foundation for exact-synthesis tables |
+| B1 | Lean formalization of **Shannon's counting lower bound** | **ALREADY DONE in Lean**: CSLib (`leanprover/cslib`) proves it for any arity-≤2 basis plus the sharp 2^n/n via Lupanov; Complexitylib extends it (read, see `research/shannon-counting/SHANNON_COUNTING_RESEARCH.md`) | **redundant as a formalization**; only an instantiation bridge to our exact model would be new (small) |
 | B2 | Formalize a **resolution lower bound** (PHP) in Lean | unknown | medium–large; ties to our proof-complexity data |
 | B3 | **Cook–Levin** in our TM2 model | Coq and Isabelle exist; Lean unclear | very large; defensible only as a formalization project |
 | B4 | **Compare our n ≤ 4 circuit tables with published ones** and extend with certified (DRAT/LRAT) lower bounds | tables likely known (unverified) | small; gives verified lower bounds to our current numbers |
-Suggested order: B4 (turns our weakest audit item into a checked one), then B1.
+Suggested order (revised after the B1 prior-work audit): B4 (turns our weakest audit item into a checked one), then the small-n counting-vs-exact comparison with certified numbers. B3 (Cook–Levin) is also reportedly already in Lean (Complexitylib; unread).
