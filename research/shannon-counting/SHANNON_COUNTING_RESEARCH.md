@@ -32,6 +32,7 @@ Other leads checked: arXiv 2609.24188 (Wesonga, *Formalizing PARITY Circuit Lowe
 Using the finite criterion in model B2 (sequence counting, no division by orderings):
 - n=3: 2^8 = 256; terms: 5 + 48 + 4,608 ≥ 256 already at s=2, so the criterion only certifies cost > 1 for some function; **exact maximum cost (our table) = 4**.
 - n=4: 2^16 = 65,536; 6 + 96 + 15,360 = 15,462 < 65,536 at s=2, and s=3 adds 3,686,400 ≥ 65,536; so the criterion certifies cost > 2 (i.e. ≥ 3); **exact maximum cost = 7**.
+Same arithmetic for larger n (my script, sequence counting, unchecked by Lean): n=5 certifies cost ≥ 4 (while 12 random 5-variable functions each needed ≥ 7 gates in our experiments); n=6 certifies cost ≥ 8.
 So at n = 3, 4 the counting bound is far from the truth (3 vs 7 at n=4); lower-order terms dominate until n is large. This gap is a nice, honest illustration, **not** a result; I have not compared it with the literature.
 
 ## 5. What a re-formalization could and could not contribute

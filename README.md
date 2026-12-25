@@ -59,6 +59,16 @@ Kissat is optional (`brew install kissat`) and only used in one test.
 `lean/` formal proofs · `python/` experiments · `data/` outputs · `research/` log, literature map,
 conjectures, failed approaches · `docs/` foundations notes and design docs · `tests/`
 
+## Related work (prior art — please read)
+This repository is an **independent learning and verification project**, not a claim of new formalizations. Lean 4 libraries
+that already cover much of the same ground, found by search and (for the first two) read at the source level on 2026-12-25:
+**CSLib** (`leanprover/cslib`, Apache-2.0): Boolean circuit complexity incl. Shannon's counting bound for any arity-≤2 basis and a
+matching Lupanov upper bound; **Complexitylib** (`SamuelSchlesinger/complexitylib`, continuing at `cslib-community/complexitylib`):
+machine models, complexity classes, and (claimed, unread) the Cook–Levin theorem and a time-hierarchy theorem. Cook–Levin has also
+been mechanized in Coq (Gäher–Kunze) and Isabelle (Balbach), per search results I have not read. Our own contributions are the
+specific bit-stack TM2 development, the audits, and the experiments; none of them should be presented as new mathematics. See
+`research/shannon-counting/SHANNON_COUNTING_RESEARCH.md`.
+
 ## Audit documents (2026-12-25)
 `docs/THEOREM_AUDIT.md` (every Lean theorem, axioms, caveats) · `docs/EXPERIMENTS_AUDIT.md` (reproduction + independent checkers) · `docs/LITERATURE_VERIFIED.md` (what was read in primary sources, what was not) · `docs/READINESS_ASSESSMENT.md` (verdict and next steps) · `docs/SAT_NP_DEPENDENCY_MAP.md` · `docs/REPORT.md` (older, partly superseded).
 
