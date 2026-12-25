@@ -38,6 +38,7 @@ No experiment below establishes (3).
   2. *Class reduction:* for the same 300 functions the cost computed **directly** (no class shortcut) equals the class-table cost whenever the class cost ≥ 2; 0 mismatches.
   3. *Two encodings* (plain vs symmetry-broken) agree: all 222 n=4 class reps and 24 random n=5 functions (Exps 008–009).
   4. BFS (exhaustive) vs SAT for n ≤ 3.
+- **Compared with the published table:** our class- and function-level costs match Table I of Haaswijk et al. (ISMVL 2017), which reproduces Knuth's TAOCP 4A computation, exactly for costs 2–7; costs 0–1 differ only by the negation convention (literals free in the published count, one gate in ours). See `research/certified-circuit-bounds/PLAN_AND_COMPARISON.md`. (Secondary source: Knuth's book itself not read.)
 - **Not independently checked:** the *lower-bound side* ("no circuit of r gates") at n=4 rests on UNSAT answers from the same SAT encoding family (cross-validated by BFS only up to n=3 and by the plain-vs-symmetry comparison). No DRAT proofs were checked. **Not compared with a published table** (e.g. Knuth) — so I do not claim these numbers are new, and they are very likely known.
 - Limits: n ≤ 4 exact; the model conventions (constants free, ¬x costs 1 gate, no repeated fan-in) affect low counts.
 - Scaling note (Exps 005/006/008): UNSAT time grows ~20× per extra gate at n=5; this is an observation about one encoding/solver, not a hardness result.
