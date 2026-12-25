@@ -1,3 +1,5 @@
+> **SUPERSEDED / PARTLY INCORRECT.** This file was written from search snippets. See `docs/LITERATURE_VERIFIED.md` for what was verified from primary text. In particular §1 is wrong to suggest the 3.1n bound concerns an NP function (it concerns affine dispersers, in P), and the MS26 3.5n claim is unverified.
+
 # Frontier map: what has been tried against P vs NP (and its neighbours)
 
 Provenance: web-search summaries on 2026-12-24. NOT read from primary papers. Tag [search-summary]. Re-verify theorem statements before relying on any of them.

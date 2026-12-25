@@ -20,11 +20,12 @@ All are finite-case evidence, never theorems about all inputs.
 8. **Exact shortest resolution refutation** of PHP(3 pigeons, 2 holes) = **10 steps** (proving "no 9-step proof" took 600 s vs 7 s to find the 10-step one).
 9. **Symmetric functions on 4 variables:** parity/AND/OR cost 3; majority-type threshold functions cost 7, the maximum.
 
-## 4. What the literature search found (from search summaries, NOT checked against primary papers)
-- Best proven lower bound for explicit functions in general circuits: about **3.1n** (Li–Yang, STOC 2022), improving 3n+n/86 (Find–Golovnev–Hirsch–Kulikov) and Blum's 3n. Only **linear**. A claimed 3.5n (2026 preprint) is unverified.
-- Williams' algorithmic method: NEXP ⊄ ACC⁰ (and NQP ⊄ ACC⁰, Murray–Williams) — the only recent technique producing new unconditional lower bounds, but for tiny circuit classes / huge uniform classes.
-- Geometric Complexity Theory: occurrence obstructions proven insufficient (Bürgisser–Ikenmeyer–Panova); multiplicity obstructions open and poorly understood.
-- Proof complexity: no superpolynomial lower bounds for Frege systems; Cook–Reckhow: NP = coNP iff a polynomially bounded proof system exists.
+## 4. What the literature search found
+SUPERSEDED by `docs/LITERATURE_VERIFIED.md` (primary-source audit). Key corrections to what I first wrote from search snippets:
+- The 3.1n bound (Li–Yang, ECCC TR21-023) is for **affine dispersers, which are computable in P**, not for an NP function; the same abstract says it is unknown whether any NP function requires circuits of size 10n. A "3.5n (MS26)" claim is **unverified; do not cite**.
+- Williams (manuscript read): NTIME[2^n] has no non-uniform polynomial-size ACC circuits (Thm 1.1); Thm 1.3 is the SAT-algorithm-to-lower-bound metatheorem. The Murray–Williams NQP claim is **unverified**.
+- Haken (1985) and Mulmuley–Sohoni GCT I were **not** obtained; statements about them are secondary.
+- Barriers verified in the papers: BGS oracles (scan), Razborov–Rudich Theorem 4.1 (conditional on pseudorandom generators), Aaronson–Wigderson (algebrization barrier applies to proving P ≠ NP **and** P = NP), BIP Theorem 1.4 (occurrence obstructions fail; multiplicity obstructions not ruled out).
 
 ## 5. What we proved formally (Lean 4 + Mathlib; kernel-checked; no `sorry`; axioms propext, Classical.choice, Quot.sound only)
 Model: bit-stack TM2 machines (Mathlib's Turing.TM2 semantics, stacks of Bool), polynomial time bounds in ℕ[X].
@@ -42,8 +43,8 @@ Model: bit-stack TM2 machines (Mathlib's Turing.TM2 semantics, stacks of Bool), 
 All of this is known mathematics. Its value is a verified foundation, not a discovery.
 
 ## 6. What would be needed to settle P vs NP
-**To prove P ≠ NP** one needs a superpolynomial lower bound for an NP problem (e.g. SAT needs superpolynomial-size circuits, or time). Today's best explicit bound is ~3.1n. That means closing a gap between linear and superpolynomial, with a technique that avoids three proven barriers:
-1. **Relativization** (Baker–Gill–Solovay): proofs that work relative to every oracle cannot decide it.
+**To prove P ≠ NP** one needs a superpolynomial lower bound for an NP problem (e.g. SAT needs superpolynomial-size circuits, or time). Today's best proven bound for an explicit function in general circuits is ~3.1n, for affine dispersers (computable in P); no such bound is known for an NP function (per the Li–Yang abstract). That means closing a gap between linear and superpolynomial, with a technique that avoids three proven barriers:
+1. **Relativization** (Baker–Gill–Solovay): there are oracles A, B with P^A = NP^A and P^B ≠ NP^B (verified in the scanned original), so relativizing proofs cannot decide it.
 2. **Natural proofs** (Razborov–Rudich): "constructive, large" circuit-lower-bound arguments are blocked if strong pseudorandom generators exist.
 3. **Algebrization** (Aaronson–Wigderson): kills arithmetization-style extensions of (1).
 Known non-relativizing, non-natural techniques (e.g. Williams' method, interactive-proof arithmetization, GCT) have not reached P vs NP. A proof would need a genuinely new idea, e.g. new lower-bound technique beyond gate elimination, or a breakthrough in proof complexity (superpolynomial Frege lower bounds would be a major step, still not NP≠coNP by themselves for Extended Frege), or hardness-magnification-type routes.
