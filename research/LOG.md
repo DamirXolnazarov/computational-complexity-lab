@@ -114,3 +114,9 @@ Findings in research/literature/frontier-map-2026-12-24.md. Conclusion: no appro
 - Time to *prove* "no 9-step proof" ≈ 600 s vs 7 s to *find* the 10-step proof: a concrete instance of finding ≪ certifying-nonexistence cost in this encoding (UNSAT growth ≈ 6× → 22× per step, 4.5 → 27 → 600 s). Single instance; encoding-dependent; says nothing about P vs NP.
 - Lower bound validity rests on the encoding not being over-constrained (tautology exclusion is WLOG; I have not independently re-derived this).
 - Not yet done: PHP n=3 (min length unknown, far beyond this encoding), tree-like mode, comparison with Haken-type bounds.
+
+## 2026-12-25 — Probe: verifying one non-identity TM2 machine (lean/Experiments/ConstMachine.lean)
+- Built `constFalse` (clears input stack, outputs [false]) and proved `constFalse_run`: from any configuration with input list l it halts, after exactly |l|+1 `step`s, in the config with stack [false]. [machine-checked, no sorry]
+- Cost measured: ~60 lines, ~6 compile iterations, ~1 hour-equivalent of fiddling for a machine with one label. Technical lessons: (1) `flip bind step` is defeq to `step`, state a `rfl` single-step lemma and use `show`; (2) stack functions over `K = Unit` need `funext k; cases k`; (3) `simp only [stepAux, ...]` computes a step well; (4) the final config's `var` must equal `initialState`, so design σ accordingly.
+- Consequence: P ⊆ NP at TM2 level IS practical, but its keystone is a **sequential-composition combinator** for FinTM2 (run M1, move its output stack to M2's input, run M2, with step bound t1+transfer+t2), plus a small pairing-decoder machine. Estimated 300–600 lines; also reusable for Karp-reduction composition and SAT∈NP. Revised my earlier "impractical" view: it's expensive, not infeasible.
+- Plan: (1) `FinTM2.seq` + simulation lemma; (2) decoder machine for `pairEnc`; (3) P ⊆ NP; (4) closure of P under composition; (5) only then SAT ∈ NP.
