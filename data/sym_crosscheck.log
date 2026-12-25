@@ -1,0 +1,23 @@
+MISMATCH ('0x5a5a5a5a', 3, 2, True, False)
+k 3 0x5a5a5a5a ok so far; checked 3 skipped 0
+MISMATCH ('0xffff0000', 3, 1, True, False)
+k 3 0xffff0000 ok so far; checked 6 skipped 0
+MISMATCH ('0xff00ff00', 3, 1, True, False)
+k 3 0xff00ff00 ok so far; checked 9 skipped 0
+k 4 0xffffcccc ok so far; checked 12 skipped 0
+k 4 0xa0a0a0a ok so far; checked 15 skipped 0
+k 5 0xff00ff00 ok so far; checked 18 skipped 0
+k 5 0xff55ffaa ok so far; checked 21 skipped 0
+k 5 0xeeeeeeee ok so far; checked 24 skipped 0
+k 5 0xcc00cc ok so far; checked 27 skipped 0
+k 5 0x55005500 ok so far; checked 30 skipped 0
+k 5 0xaaaaaaaa ok so far; checked 33 skipped 0
+k 6 0xffff0000 ok so far; checked 36 skipped 0
+k 6 0xffff0000 ok so far; checked 39 skipped 0
+k 6 0xfffff0f0 ok so far; checked 42 skipped 0
+k 6 0xf5f5fafa ok so far; checked 45 skipped 0
+k 6 0xffff4444 ok so far; checked 48 skipped 0
+k 6 0xf000f0 ok so far; checked 51 skipped 0
+k 6 0xf0c0f0c0 ok so far; checked 54 skipped 0
+k 6 0xf0 ok so far; checked 57 skipped 0
+DONE checked 57 skipped(timeouts) 0 mismatches [('0x5a5a5a5a', 3, 2, True, False), ('0xffff0000', 3, 1, True, False), ('0xff00ff00', 3, 1, True, False)]

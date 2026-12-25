@@ -83,3 +83,8 @@ Findings in research/literature/frontier-map-2026-12-24.md. Conclusion: no appro
 - Speed, f=0x9f767c44 (n=5), UNSAT time: r=6: 10.1 s → 2.2 s; r=7: previously >250 s → 55.3 s; r=8: >240 s (timeout, in both). Gain ≈ one extra gate of reach; growth is still ≈20–25× per gate.
 - Caveat: validated only through n=4. At n=5 the encoding is trusted by analogy; the co-lex rule is the riskiest piece. A random n=5 cross-check against the plain encoding at r ≤ 6 is still to do.
 - Still: single function timings, one solver. No claim about inherent hardness.
+
+## 2026-12-25 — Experiment 009: n=5 cross-check of the symmetry-broken encoding
+- 009 (r-by-r agreement, 57 comparisons): 3 apparent mismatches, all explained: plain encoding allows degenerate circuits (projection gates for bare inputs; padded unused gates), sym forbids both. So sym answers "exists a circuit with exactly r useful gates"; monotonicity in r is lost, the MINIMUM is unaffected. 
+- 009b (the decisive test: minimum cost found, 24 random n=5 functions built from known 3–6-gate circuits): plain and sym agree on all 24; sym never failed to find a circuit when one of size ≤ k existed. [experiment]
+- Limits: 24 functions, true cost ≤ 6, so UNSAT proofs only up to r ≤ 5 were exercised at n=5; the co-lex and use-all-gates rules are not proved correct here. Combined with the 222/222 match at n=4 this is good evidence, not a proof. Trust the encoding for lower bounds only after checking a few more hard (cost ≥ 7) n=5 cases with the plain encoding, which is slow.
