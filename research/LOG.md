@@ -69,3 +69,10 @@ Findings in research/literature/frontier-map-2026-12-24.md. Conclusion: no appro
 - Proved: `satisfiable_iff_finite_cert`: φ satisfiable ⇔ ∃ Boolean list w of length maxVar φ + 1 accepted by the verifier. Replaces the infinite-assignment certificate.
 - Still NOT proved: SAT ∈ NP in the TM sense. Remaining gaps: (1) cost is a RAM-style literal count, not Turing-machine steps; (2) length is maxVar+1, which is poly in |φ| only after renaming variables below |φ| (not formalized); (3) no definition of class NP/P in Lean here. These are routine and tedious, not deep.
 - Registered `Theorems` lean_lib in lakefile.toml so modules import each other.
+
+## 2026-12-25 — Lean: precise statement of P, NP, P=NP (lean/Theorems/Classes.lean)
+- Mathlib check: it has `TM2ComputableInPolyTime` (Turing.TM2 + polynomial step bound) but ONLY an identity machine, no composition closure, no P/NP definitions. A Turing-machine proof of SAT ∈ NP therefore needs hand-built TM2 programs: large engineering, not attempted yet.
+- Defined (compiles): `InP`, `InNP` (verifier form with polynomially bounded witness over `pairEnc` pairing), `PeqNP`, `PsubNP`. These STATE the question; we assert nothing about whether `PeqNP` holds.
+- Proved: `pairEnc_inj` (input/witness recoverable). [machine-checked, routine]
+- Choices to defend: language = set of bit strings; decision = TM2 outputs one bit; classical decidability for the indicator; witness length bounded by a polynomial in ℕ[X]. Standard but not the only convention.
+- Open gaps: P ⊆ NP proof (needs a TM2 that ignores the witness); SAT ∈ NP at TM level; Karp reductions and NP-completeness definitions.
