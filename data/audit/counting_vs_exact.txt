@@ -1,0 +1,8 @@
+n | #functions | counting => some function needs >= | exact max cost | 2^n/n
+2 | 2^4 | 1 | 1 (ours) | 2.00
+3 | 2^8 | 2 | 4 (ours) | 2.67
+4 | 2^16 | 3 | 7 (ours (certified)) | 4.00
+5 | 2^32 | 4 | 12 (published T.II) | 6.40
+6 | 2^64 | 8 | ? () | 10.67
+7 | 2^128 | 13 | ? () | 18.29
+8 | 2^256 | 23 | ? () | 32.00

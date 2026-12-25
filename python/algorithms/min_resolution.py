@@ -11,7 +11,7 @@ def php(n):
     cl += [[-v(p, h), -v(q, h)] for h in range(n) for p in range(n + 1) for q in range(p + 1, n + 1)]
     return cl, (n + 1) * n
 
-def exists_refutation(axioms, nv, s, tree=False):
+def exists_refutation(axioms, nv, s, tree=False, return_cnf=False):
     a = len(axioms); T = a + s
     top = [0]
     def new(): top[0] += 1; return top[0]
@@ -56,6 +56,7 @@ def exists_refutation(axioms, nv, s, tree=False):
         for i in range(a, T - 1):
             uses = [x for (ii, j, k, v), x in sel.items() if j == i or k == i]
             for u, w in itertools.combinations(uses, 2): cl.append([-u, -w])
+    if return_cnf: return cl, top[0]
     with Cadical153(bootstrap_with=cl) as sv:
         if not sv.solve(): return False
         m = set(x for x in sv.get_model() if x > 0)
