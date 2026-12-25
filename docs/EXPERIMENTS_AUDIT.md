@@ -48,6 +48,7 @@ No experiment below establishes (3).
 - Code: `python/algorithms/min_resolution.py` (`... -m algorithms.min_resolution 2`). Model: DAG-like resolution, s derived clauses, each the resolvent of two earlier clauses on a pivot, no weakening, tautologies forbidden, last clause empty.
 - Result (reproduced): PHP(2 pigeons,1 hole) = 2 steps; **PHP(3 pigeons,2 holes) = 10 steps** (s=9 UNSAT in 525 s, s=10 SAT in 5.4 s; total 561 s wall).
 - Independent checkers: (i) SAT answers: a plain-Python replay (`check_proof`) verified the 10-step proof; (ii) *lower-bound side cross-validated by exhaustive BFS on tiny formulas*: 25 random 3-var unsat formulas, 12 more 3-var ones with proof length 3, and 12 on 4 variables (proof lengths 4–6): **49/49 agree** (`check_resolution*.py`). The BFS cannot reach length 9–10, so the PHP(3,2) lower bound "no 9-step proof" rests on the encoding validated at shorter lengths, plus the earlier-found soundness fix.
+- **Certified 2026-12-25:** the s=9 UNSAT claim has a Kissat DRAT proof (2.26 GB) verified by drat-trim (see `research/certified-circuit-bounds/CERTIFIED_RESULTS.md`).
 - Bug history: the first version allowed tautologies and reported "5 steps" (unsound); fixed.
 - Limits: one tiny formula; "proof length" counts derived clauses (DAG), not tree-like; no weakening. **Nothing here is a lower bound for any infinite family.**
 

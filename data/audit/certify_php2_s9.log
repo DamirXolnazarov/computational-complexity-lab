@@ -1,1 +1,4 @@
 s=9: CNF vars=1872 clauses=336081
+kissat exit=20 (20=UNSAT,10=SAT) secs=467 proof_bytes=2257838808
+drat-trim VERIFIED=True secs=590
+cnf_sha=72c65c762ba14afc proof_sha=d73424eae8cb8798

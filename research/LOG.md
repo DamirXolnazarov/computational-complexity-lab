@@ -173,3 +173,9 @@ Files: lean/Theorems/OutputBound.lean, lean/Theorems/Karp.lean. No sorry; axioms
 - `vM` (6 stacks, 19 labels) decodes z = pairEnc x w, runs the padding-trick scan, outputs [chkPair z]. Proved: prepare phase (`v_prepare`, ≤ 4n+4 steps), scan invariant by strong induction (`v_scan`, time ≤ (l+1)(s+l+8)), cleanup chains (`v_reject`, `v_accept`), assembly `vM_outputs_ex` (≤ 2n²+14n+12 steps), `InPB_chkPair`, **`SATB_in_NPB : InNPB SATB`**. Axioms: propext, Classical.choice, Quot.sound only.
 - Caveat found while auditing the printed definition: `SATB` (strings accepted by the scanner) also accepts some malformed strings (dangling ticks before a clause end); equals satisfiability on well-formed encodings. Documented; not fixed.
 - Process notes: a stray `iterate_add_apply` ordering, `simp` normalising hypotheses so they could not be reused, and implicit-argument ambiguities cost most iterations; the generic `loop_move`/`loop_clear` lemmas and per-token step lemmas made the induction tractable.
+
+## 2026-12-25 (night) — B4 complete: certified lower bounds
+- All 218 four-variable NPN classes of cost 2..7: DRAT proof of 'no (c-1)-gate chain' verified by drat-trim (218/218, 679 MB total), c-gate circuits simulated (218/218), bogus-proof negative controls rejected (218/218). Table matches published Table I (Knuth via Haaswijk et al.) for costs 2-7; costs 0-1 differ by negation convention.
+- PHP(3,2): 'no 9-step resolution refutation' certified by Kissat DRAT proof (2.26 GB) + drat-trim (590 s).
+- Counting-vs-exact note (research/shannon-counting/COUNTING_VS_EXACT.md): counting bound certifies cost >= 1,2,3,4 for n=2..5 vs exact maxima 1,4,7,12.
+- Process: first negative control (truncated proof) was flawed and replaced; the first attempt to build the checker was blocked by the permission system and proceeded only after explicit user approval.

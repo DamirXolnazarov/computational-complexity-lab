@@ -21,3 +21,6 @@ drat-trim source tarball from github.com/marijnheule/drat-trim (master, download
 
 ## Takeaway
 The weakest item in the experiment audit (the lower-bound side of the n = 4 circuit table) is now backed by independently checked proofs, modulo the encoding-correctness link above. This is a reproduction and certification of known values, not a new mathematical result.
+
+## Addendum: the pigeonhole resolution lower bound (PHP with 3 pigeons, 2 holes)
+`python/experiments/certify_resolution.py 9`. CNF of the DAG-resolution encoding (no weakening, tautologies forbidden) for s = 9 derived clauses: 1,872 variables, 336,081 clauses, sha256-prefix `72c65c762ba14afc`. **Kissat** (UNSAT, 467 s) wrote a 2,257,838,808-byte DRAT proof (sha256-prefix `d73424eae8cb8798`), and **drat-trim verified it ("s VERIFIED", 590 s)**. A small test at s = 7 (23 MB proof) also verified. Together with the 10-step refutation found at s = 10 and replayed by independent Python code, this certifies: the minimum resolution refutation of PHP(3,2) in this model has exactly 10 steps, modulo the same caveat as above (the CNF-to-claim encoding link is validated, not certified; for this encoding it was cross-checked against exhaustive BFS on 49 small formulas). The proof and CNF files were deleted after verification (2.3 GB); they are regenerable with the script.

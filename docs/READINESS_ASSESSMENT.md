@@ -27,7 +27,7 @@ Everything reproduced exactly on a clean rerun (Apple M4, Python 3.12.16, PySAT 
 - `SATB` accepts a few malformed strings (dangling unary ticks before a clause end); correct on well-formed encodings only. Fixable (change `chk`, re-prove two lemmas) but not done.
 - Model-equivalence: bit-stack TM2 ≠ proven equivalent to multitape/arbitrary-alphabet machines; `InPB/InNPB` faithfulness to the textbook classes is by inspection. `Classes.lean` defines `InP/InNP/PeqNP` in a *different* model and proves nothing about them.
 - Literature: **Haken (1985) and Mulmuley–Sohoni GCT I not read**; Murray–Williams NQP ⊄ ACC⁰, Cook–Reckhow, the "3.5n (MS26)" claim unverified; journal pagination for AW, RR, Williams, BIP not verified.
-- Circuit/proof-complexity data: **UPDATE 2026-12-25: n=4 circuit lower bounds are now DRAT-certified (218/218 classes) and match the published table (secondary source)**; still uncertified: the CNF-to-claim encoding link, and the PHP(3,2) 9-step lower bound (no proof checking done there).
+- Circuit/proof-complexity data: **UPDATE 2026-12-25: n=4 circuit lower bounds are now DRAT-certified (218/218 classes) and match the published table (secondary source)**; still uncertified: the CNF-to-claim encoding link, and (certified since: the PHP(3,2) 9-step lower bound now has a drat-trim-verified DRAT proof).
 - Exp 007 (restriction drops) is confounded and inconclusive.
 
 ## 4. What was incorrect or overstated (and corrected in the repo)
