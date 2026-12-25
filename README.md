@@ -1,19 +1,64 @@
-# Computational Complexity Lab
+# Computational Complexity Lab: a formal foundation for P vs NP
 
-Independent research on efficient computation vs. efficient verification (P vs NP), SAT, algorithms, and lower bounds.
+**This project does not solve P vs NP and makes no claim about whether P = NP.**
+It is a machine-checked formal foundation (Lean 4 + Mathlib) for the vocabulary around the question,
+plus some small exact computations. Everything proved here is a known, textbook-level result.
 
-**Rules:** experiments are evidence, not proof. Every claim is tagged `[established]`, `[conjecture]`, `[experiment]` or `[unverified]`. No citation is recorded unless verified.
+> Authorship note: this work was done by Damirbek Xolnazarov in collaboration with Claude (an AI
+> assistant by Anthropic), which wrote most of the Lean code and experiments under human direction.
+> All Lean proofs are checked by the Lean kernel; the experiments are reproducible scripts.
+
+## What is formalized (Lean, no `sorry`, axioms: `propext`, `Classical.choice`, `Quot.sound` only)
+
+All in `lean/Theorems/`. Model: **bit-stack TM2 machines** (Mathlib's `Turing.TM2` semantics
+restricted to machines whose stacks hold `Bool`), with polynomial time bounds in `ℕ[X]`.
+
+| File | Main results |
+|---|---|
+| `SatVerifier`, `SatVerifier2` | CNF verifier is correct; instrumented evaluator inspects ≤ `size φ` literals; satisfiable ⇔ ∃ finite certificate of length `maxVar φ + 1` |
+| `SearchToDecision` | SAT search-to-decision: a correct satisfiability decider yields a satisfying assignment with one call per variable |
+| `Classes` | Definitions of `InP`, `InNP`, `PeqNP` over Mathlib's `TM2ComputableInPolyTime`; the pairing `pairEnc` is injective |
+| `TMSeq` | Sequential composition of TM2 machines with an **exact step count**: `t₁ + (2·\|y\| + 2) + t₂` |
+| `PairDecoder` | A machine that decodes `pairEnc x w` to `x` in ≤ `3n+3` steps on every input |
+| `PsubNP` | **P ⊆ NP** at machine level (`PsubNP_B`) |
+| `OutputBound` | A machine's output length ≤ input length + C·(running time) |
+| `Karp` | Polynomial-time functions compose; Karp reductions compose; P is closed under Karp reductions; **an NP-complete language is in P ⇔ P = NP** |
+
+Also: `lean/Experiments/ConstMachine.lean` (a first verified machine) and `lean/WIP/SatEnc.lean`
+(unfinished: encoding of CNF as bits for SAT ∈ NP; contains `sorry`; **not part of the library**).
+
+## What is NOT done
+- **P vs NP itself.** Nothing here bears on whether NP ⊆ P.
+- No concrete language is proved NP-complete. SAT ∈ NP at machine level is in progress
+  (`docs/sat-in-np-plan.md`); Cook–Levin is not attempted.
+- The model (bit-stack machines) is a standard but not the only convention. Equivalence with
+  arbitrary-alphabet or multitape machines is not proved. `InPB`/`InNPB` are our own definitions;
+  their faithfulness to the textbook classes is by inspection.
+
+## Computational experiments (Python, `python/`, results in `data/`, log in `research/LOG.md`)
+Exact minimum circuit sizes (full binary basis) of all Boolean functions on ≤ 4 variables via SAT
+synthesis (validated against exhaustive search for n ≤ 3 and a symmetry-reduced class search for n = 4;
+**not** yet compared with a published table); exact shortest resolution refutation of the pigeonhole
+formula PHP(3 pigeons, 2 holes) = 10 steps; Nullstellensatz degrees of small pigeonhole formulas; random
+3-SAT phase transition; LP refutation of aggregated pigeonhole. Finite experiments are evidence about
+small cases only, never theorems about all inputs. Several bugs found and fixed along the way are
+documented in the log.
+
+## Build
+```
+# Lean (needs elan; first run downloads Mathlib cache, several GB)
+cd lean && lake exe cache get && lake build Theorems
+
+# Python
+uv sync && PYTHONPATH=python uv run pytest
+```
+Kissat is optional (`brew install kissat`) and only used in one test.
 
 ## Layout
-- `research/` literature, conjectures, proofs, failed-approaches, open-questions, research-notes (+ `LOG.md`)
-- `lean/` Lean 4 + Mathlib project (`CCLab`)
-- `python/` `sat/` (CNF tools, solvers), `algorithms/`, `experiments/`
-- `data/` experiment outputs · `tests/` pytest · `docs/` foundations, bibliography
+`lean/` formal proofs · `python/` experiments · `data/` outputs · `research/` log, literature map,
+conjectures, failed approaches · `docs/` foundations notes and design docs · `tests/`
 
-## Setup
-```
-uv sync                                  # Python 3.12 venv
-PYTHONPATH=python uv run pytest          # tests (needs kissat: brew install kissat)
-PYTHONPATH=python uv run python -m experiments.phase_transition 60   # run from repo root
-cd lean && lake build                    # after `lake exe cache get`
-```
+## Honesty policy
+Claims are tagged by how they were checked (machine-checked / exact computation / replication of a
+known result / from memory and unverified). Citations in the literature notes come from search
+summaries and have not been checked against primary sources.

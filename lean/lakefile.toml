@@ -19,3 +19,4 @@ name = "CCLab"
 
 [[lean_lib]]
 name = "Theorems"
+globs = ["Theorems.+"]
