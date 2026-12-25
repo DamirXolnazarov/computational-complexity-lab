@@ -17,3 +17,15 @@ Goal: define `SATB : Set (List Bool)` (bit encodings of satisfiable CNFs) and pr
 ## Realistic estimate: several more focused sessions. No shortcuts found.
 ## After that: Cook–Levin (SAT is NP-hard) requires simulating arbitrary polynomial-time machines by formulas: a research-grade formalization project on its own, not attempted yet.
 ## What this does NOT do: decide P vs NP. It would give the first concrete NP-complete-candidate language in the formal foundation (membership only; hardness needs Cook–Levin).
+
+---
+## Update 2026-12-25: refined design (after SatEnc and LoopLemmas)
+Done: `SatEnc` (encoding, `chk`, `encBits φ ∈ SATB ↔ Satisfiable φ`, `SATB_iff_chkPair`) and `LoopLemmas` (generic `loop_move`, `loop_clear` for any machine whose state has a register holding the last popped symbol).
+Remaining: ONE machine computing `chkPair z = chk (dec z) (decWAux z)` in polynomial time.
+
+Design decisions:
+1. State `σ = Option Bool × β` (first component = register). Every loop is an instance of `loop_move`/`loop_clear`.
+2. **Padding trick**: while scanning a tick token, move one element W→T, pushing a dummy `false` if W is empty. Then `T.length = idx` always, and restoring T→W keeps `T.reverse ++ W = w ++ (falses)`, which is semantically the same assignment (`getD` is `false` beyond |w|). This removes the need to pad `w` explicitly.
+3. Phases: (1) prepare: decode `x` (reuse the decM loop pattern) and `w`, arrange stacks X (token bits, head first) and W (w, head first), T empty; (2) scan token pairs: A → move one W→T; B/C → read top of W, update `sat`, restore T→W; D → restore T→W, then reject if `!sat` else reset `sat`; end-of-input → accept iff T empty and `!sat`; odd leftover bit → reject; (3) output a single bit after clearing all stacks.
+4. Proof architecture: an invariant "stacks represent `scan`'s state `(idx, sat, remaining bits)`" proved by induction on the remaining bit string, mirroring the clauses of `scan`; time bound O(|x|·(|x|+|w|)).
+Honest estimate: 800–1500 lines of Lean; several focused sessions. Value: first concrete language in NP in the formal foundation; not a step toward NP ⊆ P.
