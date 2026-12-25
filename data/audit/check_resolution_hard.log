@@ -1,0 +1,3 @@
+nv=3: tested=12 agree=12 min-proof-length distribution={3: 12} tries=200
+nv=4: tested=12 agree=12 min-proof-length distribution={4: 3, 5: 8, 6: 1} tries=265
+secs 5

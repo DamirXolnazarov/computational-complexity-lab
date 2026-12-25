@@ -1,0 +1,8 @@
+{'n': 60, 'ratio': 3.0, 'frac_sat': 1.0, 'median_conflicts': 0.0}
+{'n': 60, 'ratio': 3.5, 'frac_sat': 1.0, 'median_conflicts': 8.5}
+{'n': 60, 'ratio': 4.0, 'frac_sat': 0.85, 'median_conflicts': 43.0}
+{'n': 60, 'ratio': 4.2, 'frac_sat': 0.9, 'median_conflicts': 32.5}
+{'n': 60, 'ratio': 4.4, 'frac_sat': 0.5, 'median_conflicts': 84.0}
+{'n': 60, 'ratio': 4.6, 'frac_sat': 0.225, 'median_conflicts': 89.0}
+{'n': 60, 'ratio': 5.0, 'frac_sat': 0.075, 'median_conflicts': 72.0}
+{'n': 60, 'ratio': 5.5, 'frac_sat': 0.0, 'median_conflicts': 67.5}

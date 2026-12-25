@@ -1,0 +1,12 @@
+  n=1: degree 1 insufficient
+PHP n=1: NS degree over GF(2) = 2 (0.0s)
+  n=2: degree 1 insufficient
+  n=2: degree 2 insufficient
+  n=2: degree 3 insufficient
+PHP n=2: NS degree over GF(2) = 4 (0.0s)
+  n=3: degree 1 insufficient
+  n=3: degree 2 insufficient
+  n=3: degree 3 insufficient
+  n=3: degree 4 insufficient
+  n=3: degree 5 insufficient
+PHP n=3: NS degree over GF(2) = 6 (0.0s)

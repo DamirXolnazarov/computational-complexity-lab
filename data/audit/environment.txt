@@ -1,0 +1,14 @@
+date: 2026-12-25T16:29:09Z
+hardware: Apple M4, 10 cores, 16 GB RAM
+os: macOS 26.2 (arm64)
+python: 3.12.16
+python-sat 1.9.dev27
+numpy 2.5.5
+scipy 1.18.1
+sympy 1.14.0
+networkx 3.7
+pytest 9.2.0
+kissat: 4.0.5
+lean: 
+git commit: ba07a2f
+lean: Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)

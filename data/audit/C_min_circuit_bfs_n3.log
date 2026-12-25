@@ -1,0 +1,5 @@
+n=3 gates=1: states=35 functions_found=38/256
+n=3 gates=2: states=895 functions_found=152/256
+n=3 gates=3: states=22049 functions_found=232/256
+n=3 gates=4: states=570539 functions_found=256/256
+size histogram: {0: 5, 1: 33, 2: 114, 3: 80, 4: 24}

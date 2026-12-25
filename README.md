@@ -60,6 +60,9 @@ Kissat is optional (`brew install kissat`) and only used in one test.
 `lean/` formal proofs · `python/` experiments · `data/` outputs · `research/` log, literature map,
 conjectures, failed approaches · `docs/` foundations notes and design docs · `tests/`
 
+## Audit documents (2026-12-25)
+`docs/THEOREM_AUDIT.md` (every Lean theorem, axioms, caveats) · `docs/EXPERIMENTS_AUDIT.md` (reproduction + independent checkers) · `docs/LITERATURE_VERIFIED.md` (what was read in primary sources, what was not) · `docs/REPORT.md`.
+
 ## Honesty policy
 Claims are tagged by how they were checked (machine-checked / exact computation / replication of a
 known result / from memory and unverified). Citations in the literature notes come from search

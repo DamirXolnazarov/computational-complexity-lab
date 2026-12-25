@@ -1,0 +1,5 @@
+n=5: LP status=2 (infeasible) in 0.010s
+n=10: LP status=2 (infeasible) in 0.001s
+n=20: LP status=2 (infeasible) in 0.002s
+n=40: LP status=2 (infeasible) in 0.006s
+n=80: LP status=2 (infeasible) in 0.036s

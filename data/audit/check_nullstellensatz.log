@@ -1,0 +1,12 @@
+n 2 nv 6 axioms 9 degrees [2]
+ d 1 no columns
+ d 2 cols 9 rank A 9 rank [A|1] 10 => 1 in span: False
+ d 3 cols 63 rank A 40 rank [A|1] 41 => 1 in span: False
+ d 4 cols 198 rank A 57 rank [A|1] 57 => 1 in span: True
+n 3 nv 12 axioms 22 degrees [2, 3]
+ d 1 no columns
+ d 2 cols 18 rank A 18 rank [A|1] 19 => 1 in span: False
+ d 3 cols 238 rank A 178 rank [A|1] 179 => 1 in span: False
+ d 4 cols 1474 rank A 709 rank [A|1] 710 => 1 in span: False
+ d 5 cols 5698 rank A 1581 rank [A|1] 1582 => 1 in span: False
+ d 6 cols 15488 rank A 2510 rank [A|1] 2510 => 1 in span: True

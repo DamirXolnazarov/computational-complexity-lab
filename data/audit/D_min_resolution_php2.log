@@ -1,0 +1,11 @@
+  s=1: UNSAT (0.0s)
+  s=2: UNSAT (0.0s)
+  s=3: UNSAT (0.0s)
+  s=4: UNSAT (0.0s)
+  s=5: UNSAT (0.0s)
+  s=6: UNSAT (0.3s)
+  s=7: UNSAT (4.4s)
+  s=8: UNSAT (26.0s)
+  s=9: UNSAT (525.0s)
+  s=10: SAT (5.4s)
+PHP n=2 dag: min refutation length = 10
