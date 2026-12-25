@@ -1,0 +1,17 @@
+[
+ {
+  "rep": "0x116",
+  "cost": 7,
+  "r": 6,
+  "upper_bound_circuit_simulated": true,
+  "unsat": true,
+  "n_clauses": 7656,
+  "n_vars": 224,
+  "proof_lines": 1151577,
+  "proof_bytes": 67535914,
+  "cnf_sha256_16": "753ab3b135dc3de8",
+  "drat_sha256_16": "d0f03a00fbcfa898",
+  "verified": true,
+  "secs": 30.3
+ }
+]

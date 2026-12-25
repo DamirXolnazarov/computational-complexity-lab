@@ -4,7 +4,7 @@ Variables: sel[i,j,k] (gate i has fan-in j<k), op[i,p,q] for (p,q) in {01,10,11}
 import itertools, time
 from pysat.solvers import Cadical153
 
-def synth(f, n, r, sym=False, return_circuit=False):
+def synth(f, n, r, sym=False, return_circuit=False, return_cnf=False):
     """Is there a normal r-gate circuit computing f (f(0)=0)? Returns (True/False/None, circuit|None)."""
     N = 1 << n
     cnt = [0]
@@ -59,6 +59,7 @@ def synth(f, n, r, sym=False, return_circuit=False):
     last = n + r - 1
     for t in rows:  # output constraint
         cl.append([x[last, t]] if (f >> t) & 1 else [-x[last, t]])
+    if return_cnf: return cl, cnt[0]
     with Cadical153(bootstrap_with=cl) as s:
         if not s.solve(): return False
         if not return_circuit: return True
