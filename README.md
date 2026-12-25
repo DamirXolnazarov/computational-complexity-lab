@@ -22,15 +22,17 @@ restricted to machines whose stacks hold `Bool`), with polynomial time bounds in
 | `PairDecoder` | A machine that decodes `pairEnc x w` to `x` in ≤ `3n+3` steps on every input |
 | `PsubNP` | **P ⊆ NP** at machine level (`PsubNP_B`) |
 | `OutputBound` | A machine's output length ≤ input length + C·(running time) |
+| `SatEnc` | Bit encoding of CNF formulas; scanner `chk`; **`encBits φ ∈ SATB ↔ Satisfiable φ`**; SAT in verifier form (`SATB_iff_chkPair`) |
 | `Karp` | Polynomial-time functions compose; Karp reductions compose; P is closed under Karp reductions; **an NP-complete language is in P ⇔ P = NP** |
 
-Also: `lean/Experiments/ConstMachine.lean` (a first verified machine) and `lean/WIP/SatEnc.lean`
-(unfinished: encoding of CNF as bits for SAT ∈ NP; contains `sorry`; **not part of the library**).
+Also: `lean/Experiments/ConstMachine.lean` (a first verified machine).
 
 ## What is NOT done
 - **P vs NP itself.** Nothing here bears on whether NP ⊆ P.
-- No concrete language is proved NP-complete. SAT ∈ NP at machine level is in progress
-  (`docs/sat-in-np-plan.md`); Cook–Levin is not attempted.
+- No concrete language is proved NP-complete. The mathematical half of SAT ∈ NP is done (`SatEnc`:
+  encoding, checker, and its correctness); what remains is a Turing-machine for the checker
+  `z ↦ chk (dec z) (decW z)` with a polynomial step bound (`docs/sat-in-np-plan.md`). Cook–Levin is
+  not attempted.
 - The model (bit-stack machines) is a standard but not the only convention. Equivalence with
   arbitrary-alphabet or multitape machines is not proved. `InPB`/`InNPB` are our own definitions;
   their faithfulness to the textbook classes is by inspection.

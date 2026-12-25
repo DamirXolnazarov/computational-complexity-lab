@@ -161,3 +161,10 @@ Files: lean/Theorems/OutputBound.lean, lean/Theorems/Karp.lean. No sorry; axioms
 - README states plainly: does not solve P vs NP; AI-assisted; what is proved, what is not, model caveats.
 - No LICENSE file added (default = all rights reserved; others may view but not reuse). Decision pending with the user.
 - `lean/WIP/SatEnc.lean` (contains `sorry`) is in the repo but outside the `Theorems` library; README says so.
+
+## 2026-12-25 — PROVED (Lean): SAT encoding and correctness of the bit-level checker (lean/Theorems/SatEnc.lean, no sorry)
+- Tokens A/B/C/D (2 bits each); `encBits`; scanner `scan`/`chk` over the bit string reading the assignment from a bit list.
+- `chk_encBits`: chk (encBits φ) w = verify φ (w as assignment). `encBits_mem_SATB_iff`: encBits φ ∈ SATB ↔ Satisfiable φ, with SATB = {x | ∃ w, |w| ≤ |x|+1 ∧ chk x w}. Length lemma maxVar φ ≤ |encBits φ|.
+- `decWAux`, `chkPair`, `SATB_iff_chkPair`: SATB in verifier form. So `SAT ∈ NP` reduces to ONE machine: z ↦ chk (dec z) (decWAux z), polynomial time (InPB of {z | chkPair z = true}).
+- Axioms: propext, Classical.choice, Quot.sound only. Moved from WIP into the library; README updated.
+- Remaining for SAT ∈ NP: that machine (prepare phase: reorder z into w-first layout; scan phase with W/T stacks moving tick tokens; exact step accounting).
