@@ -63,3 +63,9 @@ Findings in research/literature/frontier-map-2026-12-24.md. Conclusion: no appro
 - Best-drop distribution: cost 2: {1:56, 2:400}; cost 3: {1:26, 2:616, 3:1832}; cost 4: {2:128, 3:6600, 4:3896}; cost 5: {2:120,3:4224,4:17920,5:1920}; cost 6: {2:16,3:224,4:17344,5:7232,6:192}; cost 7: {4:608, 5:2112}. Examples with best drop <2: cost 2 f=0x3c0f, cost 3 f=0x4182.
 - **Confound:** every 3-var function costs ≤4, so best drop ≥ k−4 automatically; rows for k≥5 are largely this artifact. Only k=2,3 (and the exact k=4 minimum of 2) carry independent information. Observed "best drop ≥2 for all k≥4" is therefore weak evidence.
 - Not claimed: nothing here says gate elimination can eliminate ≥2 gates in general; at n=4 the table is too small and capped. A meaningful version needs n=5 → n=4 restrictions (costs for n=5 not available) or a *fixed-structure* argument. Proving lower bounds beyond ~3.1n by this route is the known hard frontier (Li–Yang), not something this table touches.
+
+## 2026-12-25 — Lean: SAT verifier gaps closed (lean/Theorems/SatVerifier2.lean)
+- Proved (machine-checked, Lean 4.37.1 + Mathlib): instrumented short-circuit evaluator `evalCNF` returns the same answer as `verify` (`evalCNF_fst`), and inspects ≤ `size φ` literals (`evalCNF_snd_le`) — a real cost bound, replacing the earlier vacuous one.
+- Proved: `satisfiable_iff_finite_cert`: φ satisfiable ⇔ ∃ Boolean list w of length maxVar φ + 1 accepted by the verifier. Replaces the infinite-assignment certificate.
+- Still NOT proved: SAT ∈ NP in the TM sense. Remaining gaps: (1) cost is a RAM-style literal count, not Turing-machine steps; (2) length is maxVar+1, which is poly in |φ| only after renaming variables below |φ| (not formalized); (3) no definition of class NP/P in Lean here. These are routine and tedious, not deep.
+- Registered `Theorems` lean_lib in lakefile.toml so modules import each other.
