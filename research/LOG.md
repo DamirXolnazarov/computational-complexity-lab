@@ -76,3 +76,10 @@ Findings in research/literature/frontier-map-2026-12-24.md. Conclusion: no appro
 - Proved: `pairEnc_inj` (input/witness recoverable). [machine-checked, routine]
 - Choices to defend: language = set of bit strings; decision = TM2 outputs one bit; classical decidability for the indicator; witness length bounded by a polynomial in ℕ[X]. Standard but not the only convention.
 - Open gaps: P ⊆ NP proof (needs a TM2 that ignores the witness); SAT ∈ NP at TM level; Karp reductions and NP-completeness definitions.
+
+## 2026-12-25 — Experiment 008: symmetry-broken exact-synthesis encoding
+- Added (sat_synth.py, `sym=True`): forbid constant-0 and projection gate types; co-lexicographic ordering of consecutive gates' fan-in pairs; every non-output gate must be used later. All three are standard in the exact-synthesis literature [from memory; not verified against Knuth/Kojevnikov et al.].
+- Validation [experiment, exhaustive]: n=2, n=3 histograms identical to BFS; all 222 n=4 class representatives match the earlier table (0 mismatches). So the pruning did not remove any optimum at n ≤ 4.
+- Speed, f=0x9f767c44 (n=5), UNSAT time: r=6: 10.1 s → 2.2 s; r=7: previously >250 s → 55.3 s; r=8: >240 s (timeout, in both). Gain ≈ one extra gate of reach; growth is still ≈20–25× per gate.
+- Caveat: validated only through n=4. At n=5 the encoding is trusted by analogy; the co-lex rule is the riskiest piece. A random n=5 cross-check against the plain encoding at r ≤ 6 is still to do.
+- Still: single function timings, one solver. No claim about inherent hardness.

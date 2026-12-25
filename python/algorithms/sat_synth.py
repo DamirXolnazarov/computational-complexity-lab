@@ -4,7 +4,7 @@ Variables: sel[i,j,k] (gate i has fan-in j<k), op[i,p,q] for (p,q) in {01,10,11}
 import itertools, time
 from pysat.solvers import Cadical153
 
-def synth(f, n, r, timeout_conf=None):
+def synth(f, n, r, sym=False):
     """Is there a normal r-gate circuit computing f (f(0)=0)? Returns (True/False/None, circuit|None)."""
     N = 1 << n
     cnt = [0]
@@ -42,7 +42,20 @@ def synth(f, n, r, timeout_conf=None):
                     else:
                         o = op[i, a, b]
                         cl.append(c0 + [o if c else -o])
-        # non-degenerate: gate must use both fan-ins => op not constant/projection (cheap pruning skipped for correctness safety)
+        if sym:  # a minimum circuit never uses constant-0 or projection gates
+            o01, o10, o11 = op[i, 0, 1], op[i, 1, 0], op[i, 1, 1]
+            for pat in ((0, 0, 0), (0, 1, 1), (1, 0, 1)):
+                cl.append([(-o if v else o) for o, v in zip((o01, o10, o11), pat)])
+    if sym:
+        for i in range(n, n + r - 1):   # co-lex order of consecutive gates' fan-in pairs
+            pairs_i = [(j, k) for j in range(i) for k in range(j + 1, i)]
+            pairs_n = [(j, k) for j in range(i + 1) for k in range(j + 1, i + 1)]
+            for (j, k) in pairs_i:
+                for (j2, k2) in pairs_n:
+                    if (k, j) > (k2, j2): cl.append([-sel[i, j, k], -sel[i + 1, j2, k2]])
+        for i in range(n, n + r - 1):   # every non-output gate is used later
+            users = [sel[l, j, k] for l in range(i + 1, n + r) for j in range(l) for k in range(j + 1, l) if i in (j, k)]
+            cl.append(users)
     last = n + r - 1
     for t in rows:  # output constraint
         cl.append([x[last, t]] if (f >> t) & 1 else [-x[last, t]])
@@ -50,14 +63,14 @@ def synth(f, n, r, timeout_conf=None):
         if not s.solve(): return False
         return True
 
-def cost(f, n, rmax=12):
+def cost(f, n, rmax=12, sym=False):
     N = 1 << n; mask = (1 << N) - 1
     ins = [sum(1 << t for t in range(N) if (t >> i) & 1) for i in range(n)]
     g = f ^ mask if f & 1 else f      # normalize f(0)=0
     if g == 0: return 0
     if g in ins: return 0 if g == f else 1
     for r in range(1, rmax + 1):
-        if synth(g, n, r): return r
+        if synth(g, n, r, sym): return r
     return None
 
 if __name__ == "__main__":

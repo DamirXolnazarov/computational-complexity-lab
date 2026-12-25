@@ -1,0 +1,4 @@
+n=4 reps checked: 222 mismatches: [] time 66.0
+n=5 r=6 sym: (False, 2.2)
+n=5 r=7 sym: (False, 55.29)
+n=5 r=8 sym: (None, 240)
